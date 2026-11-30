@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react';
 /** Confirmación en línea antes de borrar: reemplaza la fila, sin modal ni salto de diseño. */
 export function Confirmar({ pregunta, accion = 'Quitar', alCancelar, alConfirmar }: { pregunta: string; accion?: string; alCancelar: () => void; alConfirmar: () => void }) {
   const cancelar = useRef<HTMLButtonElement>(null);
-  useEffect(() => cancelar.current?.focus(), []);
+  useEffect(() => {
+    cancelar.current?.focus();
+  }, []);
   return (
     <div className="confirmar" role="group" aria-label={pregunta}>
       <span className="pregunta">{pregunta}</span>

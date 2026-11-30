@@ -8,7 +8,11 @@ export function Asistente() {
   const a = useAsistente();
   const [borrador, setBorrador] = useState('');
   const fin = useRef<HTMLDivElement>(null);
-  useEffect(() => fin.current?.scrollIntoView?.({ block: 'end' }), [a.mensajes.length, a.escribiendo, a.fallo]);
+  // Llaves a propósito: en Chromium reciente scrollIntoView devuelve una Promise
+  // y React trataría ese valor como función de limpieza.
+  useEffect(() => {
+    void fin.current?.scrollIntoView?.({ block: 'end' });
+  }, [a.mensajes.length, a.escribiendo, a.fallo]);
 
   const puedeEnviar = borrador.trim().length > 0 && !a.escribiendo;
   const enviar = (e: React.FormEvent) => {

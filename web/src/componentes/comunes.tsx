@@ -4,7 +4,9 @@ import { Minus, Plus, X } from 'lucide-react';
 export function Cabecera({ meta, titulo, derecha }: { meta?: string; titulo: string; derecha?: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   // Al cambiar de pantalla, el foco va al título para lectores de pantalla.
-  useEffect(() => ref.current?.focus(), []);
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
   return (
     <header className="cabecera">
       <div>

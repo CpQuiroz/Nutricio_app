@@ -152,6 +152,20 @@ describe('Asistente', () => {
   });
 });
 
+describe('Compatibilidad de navegadores', () => {
+  it('no se cae si scrollIntoView devuelve una Promise (Chromium reciente)', async () => {
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = (() => Promise.resolve()) as unknown as typeof original;
+    try {
+      montar('asistente');
+      await userEvent.click(await screen.findByRole('button', { name: 'Reporte semanal' }));
+      expect(await screen.findByText(/Esta semana entrenaste/)).toBeTruthy();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+});
+
 describe('Navegación', () => {
   it('5 pestañas con la actual marcada', async () => {
     montar('comidas');
