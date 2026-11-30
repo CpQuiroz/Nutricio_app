@@ -13,11 +13,12 @@
   "scripts": {
     "test": "npm run test -w packages/core -w packages/datos -w backend -w web",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "verificar": "npm run typecheck && npm test",
+    "verificar": "node scripts/lineamientos.mjs --check && npm run typecheck && npm test",
     "dev:web": "npm run dev -w web",
     "dev:backend": "npm run dev -w backend",
     "dev:mobile": "npm run start -w mobile",
-    "auditar": "npm audit --audit-level=low"
+    "auditar": "npm audit --audit-level=low",
+    "lineamientos": "node scripts/lineamientos.mjs"
   },
   "engines": {
     "node": ">=22"

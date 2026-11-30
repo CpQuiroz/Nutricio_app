@@ -95,6 +95,10 @@ cd mobile && npx expo run:android
 Build local (sin EAS). Antes de cada build sube `version` y
 `android.versionCode` en `mobile/app.json`.
 
+## Lineamientos de seguridad para agentes de IA
+
+`docs/seguridad/LINEAMIENTOS.md` es el prompt obligatorio para Claude, Antigravity y cualquier agente: estándares (OWASP, ASVS, MASVS, NIST SSDF, SLSA, Ley 21.719…), reglas de código y checklist de cierre. Claude lo lee vía `CLAUDE.md`; Antigravity vía `.agent/rules/seguridad.md` y `GEMINI.md`; otros agentes vía `AGENTS.md`. Esas copias se regeneran con `npm run lineamientos` y `npm run verificar` falla si quedan desactualizadas.
+
 ## Seguridad de dependencias
 
 Regla del proyecto: **cero vulnerabilidades** (ninguna severidad). `npm run auditar` falla si `npm audit` encuentra alguna; corre en CI en cada cambio y cada lunes. Si una librería transitiva no tiene arreglo, se fuerza la versión segura con `overrides` en `package.json` (hoy: `minimatch` dentro de `@expo/fingerprint`).
