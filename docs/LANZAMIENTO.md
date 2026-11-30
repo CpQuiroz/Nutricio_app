@@ -3,6 +3,20 @@
 El código está completo y verificado (tests, typecheck, build web, bundle
 Android). Estos pasos necesitan tus cuentas o tu decisión.
 
+## Aislamiento: mover todo fuera de EstratoTech (pendiente)
+
+Hoy la app vive en cuentas de EstratoTech (sin tocar nada de Bitácora): carpeta `nutricion/` en una rama del repo
+de Bitácora, proyecto Supabase propio en la organización "EstratoTech SpA" y 2 servicios en el workspace de Render
+"bitacora-estratotech". Para dejarla 100 % independiente se necesita, de tu parte:
+
+1. Un repositorio de GitHub propio (cuenta personal), vacío y privado, con acceso para la app de Claude.
+2. Una organización de Supabase propia (plan Free).
+3. Un workspace de Render propio, conectado a ese repositorio.
+
+Con eso se hace: `git subtree split --prefix nutricion` → push al repo nuevo (con `ci/github-actions.yml` en
+`.github/workflows/` y `render.yaml` sin `rootDir`), proyecto Supabase nuevo con las 3 migraciones, servicios en
+Render, prueba de humo, APK con las URLs nuevas y, al final, borrar de EstratoTech el proyecto, los 2 servicios y la rama.
+
 ## Lo que ya está desplegado (30-nov-2026)
 
 | Pieza | Dónde | Estado |
@@ -11,7 +25,7 @@ Android). Estos pasos necesitan tus cuentas o tu decisión.
 | API | Render `nutri-api` → https://nutri-api-79n4.onrender.com (Starter, Virginia) | En línea, asistente por reglas |
 | Web | Render `nutri-web` → https://nutri-web-r88a.onrender.com (estático, gratis) | Ver abajo |
 
-**Verificado el 30-nov-2026** con `npm run humo` (16/16 OK contra producción: ingreso, perfil, peso, comidas con validación, agua, sesiones con cargas, recuperación, medidas, plan, foto privada con URL firmada y sin acceso público, asistente con JWT, derivación de salud, 401 sin sesión, borrado de cuenta sin restos) y en navegador (la web habla con Supabase, sin errores de JavaScript).
+**Verificado el 30-nov-2026** con `npm run humo` (18/18 OK contra producción, incluidas preferencias del cuestionario: ingreso, perfil, peso, comidas con validación, agua, sesiones con cargas, recuperación, medidas, plan, foto privada con URL firmada y sin acceso público, asistente con JWT, derivación de salud, 401 sin sesión, borrado de cuenta sin restos) y en navegador (la web habla con Supabase, sin errores de JavaScript).
 
 Ambos servicios se redespliegan solos con cada push a la rama `claude/hopeful-planck-jgjqd1`.
 Si mueves la app a `main` u otro repo, cambia la rama en *Settings* de cada servicio.
@@ -19,7 +33,7 @@ URL de Supabase: `https://bvbbvnhzeolewozcxeeq.supabase.co`. La anon key (públi
 *Project Settings → API* y ya está cargada en las variables de Render.
 
 ## 1. Supabase — falta 1 ajuste (2 minutos)
-- [x] Proyecto creado y migraciones aplicadas.
+- [x] Proyecto creado y las 3 migraciones aplicadas.
 - [ ] *Authentication → URL Configuration*: **Site URL** = `https://nutri-web-r88a.onrender.com` y agregar la misma URL en **Redirect URLs** (lo usa "Olvidé mi contraseña" y la confirmación de correo).
 - [ ] *Authentication → Sign In / Providers → Email*: decidir si exiges confirmar el correo (recomendado: sí).
 - [ ] Probar el flujo en la web: crear cuenta, ingresar, olvidar contraseña, subir una foto, borrar la cuenta.

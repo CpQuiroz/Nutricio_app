@@ -12,7 +12,7 @@ const METRICAS: { k: CampoNum; nombre: string; unidad: string; paso: number }[] 
   { k: 'alturaCm', nombre: 'Altura', unidad: 'cm', paso: 1 },
   { k: 'edad', nombre: 'Edad', unidad: 'años', paso: 1 },
 ];
-const RITMOS: { id: Ritmo; nombre: string }[] = [{ id: 'suave', nombre: 'Suave' }, { id: 'moderado', nombre: 'Moderado' }, { id: 'agresivo', nombre: 'Agresivo' }];
+const RITMOS: { id: Ritmo; nombre: string }[] = [{ id: 'suave', nombre: 'Suave' }, { id: 'moderado', nombre: 'Moderado' }, { id: 'agresivo', nombre: 'Agresivo' }, { id: 'mantener', nombre: 'Mantener' }, { id: 'volumen', nombre: 'Ganar' }];
 
 export function Objetivo() {
   const { modo } = useApp();
@@ -44,14 +44,14 @@ export function Objetivo() {
       <AvisoAccion mensaje={o.errorAccion} alCerrar={o.limpiarError} />
 
       <View accessibilityLabel="Tu plan" accessibilityLiveRegion="polite" style={{ backgroundColor: c.oscuro, borderRadius: 20, padding: 20, gap: 8 }}>
-        <Text style={{ fontSize: 14, color: c.oscuroTexto }}>Meta diaria · {p.plazoMeses} meses</Text>
+        <Text style={{ fontSize: 14, color: c.oscuroTexto }}>Meta diaria · {p.plazoMeses} meses · {o.planAlimentacion.nombre}</Text>
         <Text style={{ fontSize: 56, lineHeight: 60, fontFamily: CONDENSADA, color: c.nutricionSobreOscuro, fontVariant: ['tabular-nums'] }}>
           {formatearNumero(plan.kcalObjetivo)}<Text style={{ fontSize: 20, color: c.oscuroTexto }}> kcal / día</Text>
         </Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: c.oscuroLinea }}>
           <View style={{ flex: 1 }}><Text style={etq}>Proteína</Text><Text style={dato}>{plan.proteinaG} g</Text></View>
-          <View style={{ flex: 1 }}><Text style={etq}>Déficit</Text><Text style={dato}>{plan.deficitAplicado} kcal</Text></View>
-          <View style={{ flex: 1 }}><Text style={etq}>Grasa estimada</Text><Text style={dato}>−{formatearNumero(plan.perdidaEstimadaKg, 1)} kg</Text></View>
+          <View style={{ flex: 1 }}><Text style={etq}>{plan.deficitAplicado < 0 ? 'Superávit' : 'Déficit'}</Text><Text style={dato}>{Math.abs(plan.deficitAplicado)} kcal</Text></View>
+          <View style={{ flex: 1 }}><Text style={etq}>{plan.perdidaEstimadaKg < 0 ? 'Peso estimado' : 'Grasa estimada'}</Text><Text style={dato}>{plan.perdidaEstimadaKg < 0 ? '+' : plan.perdidaEstimadaKg > 0 ? '−' : ''}{formatearNumero(Math.abs(plan.perdidaEstimadaKg), 1)} kg</Text></View>
         </View>
         <Text style={etq}>Gasto estimado {formatearNumero(plan.gasto)} kcal (Mifflin-St Jeor + {p.diasSemana.filter(Boolean).length} días de entreno). Carbos {plan.carbosG} g · grasas {plan.grasasG} g.</Text>
         {plan.avisos.map((a) => <Text key={a.codigo} accessibilityLiveRegion="polite" style={{ fontSize: 14, lineHeight: 20, color: c.oscuroAviso }}>{a.texto}</Text>)}
@@ -77,8 +77,18 @@ export function Objetivo() {
       <View style={s.seccion}>
         <T estilo={s.seccionTitulo} accessibilityRole="header">Plazo y ritmo</T>
         <Segmentado etiqueta="Plazo" valor={p.plazoMeses} alCambiar={(plazoMeses) => o.cambiar({ plazoMeses })} opciones={[{ id: 3, nombre: '3 meses' }, { id: 6, nombre: '6 meses' }]} />
-        <Segmentado etiqueta="Ritmo de déficit" valor={p.ritmo} alCambiar={(ritmo) => o.cambiar({ ritmo })} opciones={RITMOS} />
-        <T estilo={s.meta}>Suave: −300 kcal. Moderado: −450. Agresivo: −700, limitado al 25 % de tu gasto y al mínimo seguro.</T>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Ritmo" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {RITMOS.map((r) => {
+            const sel = p.ritmo === r.id;
+            return (
+              <Pressable key={r.id} accessibilityRole="radio" accessibilityState={{ checked: sel }} onPress={() => o.cambiar({ ritmo: r.id })}
+                style={{ minHeight: 44, paddingHorizontal: 16, borderRadius: 22, borderWidth: 1, borderColor: sel ? c.entreno : c.linea, backgroundColor: sel ? c.entreno : c.superficie, justifyContent: 'center' }}>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: sel ? c.blanco : c.tinta }}>{r.nombre}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+        <T estilo={s.meta}>Suave: −300 kcal. Moderado: −450. Agresivo: −700, limitado al 25 % de tu gasto y al mínimo seguro. Mantener: tu gasto. Ganar: +250 kcal.</T>
       </View>
 
       <View style={s.seccion}>
@@ -129,7 +139,8 @@ export function Objetivo() {
         )}
       </View>
 
-      <Boton texto="Ver medidas y fotos de progreso" ancho alPresionar={() => ir('progreso')} />
+      <Boton texto="Ver evolución, medidas y fotos" ancho alPresionar={() => ir('progreso')} />
+      <Boton texto={o.tieneCuestionario ? 'Responder el cuestionario de nuevo' : 'Responder el cuestionario'} variante="bordeNutricion" ancho alPresionar={() => ir('cuestionario')} />
 
       <View style={s.seccion}>
         <T estilo={s.seccionTitulo} accessibilityRole="header">Cuenta</T>

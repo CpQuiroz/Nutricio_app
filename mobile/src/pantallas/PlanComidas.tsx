@@ -13,6 +13,7 @@ export function PlanComidas() {
   const [vista, setVista] = useState<'plan' | 'compras'>('plan');
   const [eligiendo, setEligiendo] = useState<number | null>(null);
   const [regenerar, setRegenerar] = useState(false);
+  const [cambiandoTipo, setCambiandoTipo] = useState(false);
   const d = p.dias?.[dia];
 
   return (
@@ -32,8 +33,33 @@ export function PlanComidas() {
       {p.estado === 'listo' && p.meta && !p.dias && (
         <View style={s.tarjeta}>
           <T estilo={s.seccionTitulo}>Arma tu semana</T>
-          <T>Te proponemos 4 comidas al día para llegar a {formatearNumero(p.meta.kcalObjetivo)} kcal y {p.meta.proteinaG} g de proteína. Después cambias lo que quieras.</T>
+          <T>Te proponemos tus comidas del día, con recetas de tu plan, para llegar a {formatearNumero(p.meta.kcalObjetivo)} kcal y {p.meta.proteinaG} g de proteína. Después cambias lo que quieras.</T>
           <Boton texto="Generar mi plan" variante="nutricion" alPresionar={p.generar} />
+        </View>
+      )}
+
+      {p.meta && (
+        <View style={[s.tarjeta, { gap: 8 }]}>
+          <T estilo={s.meta}>Tu plan de alimentación</T>
+          <T estilo={s.fuerte}>{p.tipo.nombre}</T>
+          <T estilo={s.chico}>{p.tipo.resumen}</T>
+          <T estilo={[s.chico, s.suave]}>{p.tipo.reparto} · meta {formatearNumero(p.meta.kcalObjetivo)} kcal, {p.meta.proteinaG} g proteína</T>
+          {cambiandoTipo ? (
+            <View accessibilityRole="radiogroup" accessibilityLabel="Tipo de plan de alimentación" style={{ gap: 8 }}>
+              <T estilo={s.chico}>Al cambiar el tipo, rearmamos la semana con recetas de ese plan.</T>
+              {p.tipos.map((t) => {
+                const sel = t.id === p.tipo.id;
+                return (
+                  <Pressable key={t.id} accessibilityRole="radio" accessibilityState={{ checked: sel }} onPress={() => { setCambiandoTipo(false); if (!sel) p.cambiarTipo(t.id); }}
+                    style={{ minHeight: 56, borderRadius: 12, borderWidth: 1, borderColor: sel ? c.nutricion : c.linea, padding: 12, gap: 2 }}>
+                    <T estilo={s.fuerte}>{t.nombre}</T>
+                    <T estilo={s.chico}>{t.resumen}</T>
+                  </Pressable>
+                );
+              })}
+              <Boton texto="Cancelar" chico variante="neutro" alPresionar={() => setCambiandoTipo(false)} />
+            </View>
+          ) : <Boton texto="Cambiar tipo de plan" chico variante="bordeNutricion" alPresionar={() => setCambiandoTipo(true)} />}
         </View>
       )}
 

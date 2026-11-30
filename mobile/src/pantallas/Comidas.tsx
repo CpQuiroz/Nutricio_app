@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Minus, Plus, X } from 'lucide-react-native';
-import { ALIMENTOS_FRECUENTES, buscarAlimento, fechaLarga, formatearNumero, type Momento } from '@nutri/core';
+import { Calculator, Minus, Plus, X } from 'lucide-react-native';
+import { ALIMENTOS_FRECUENTES, buscarAlimento, buscarAlimentos, calcularAlimento, fechaLarga, formatearNumero, type AlimentoBase, type Momento } from '@nutri/core';
 import { BORRADOR_VACIO, useApp, useComidas, validarComida, VASOS_META, type BorradorComida, type ErroresComida } from '@nutri/datos';
-import { AvisoAccion, Barra, Boton, BotonIcono, Cabecera, Cargando, color as c, CONDENSADA, Confirmar, ErrorCarga, s, T, useIr } from '../ui';
+import { AvisoAccion, Barra, Boton, BotonIcono, Cabecera, Cargando, color as c, CONDENSADA, Confirmar, Enlace, ErrorCarga, s, Segmentado, T, useIr } from '../ui';
 
 export function Comidas() {
   const { hoy } = useApp();
@@ -51,7 +51,10 @@ export function Comidas() {
             </View>
           </View>
 
-          <Boton texto="Plan de la semana y lista de compras" variante="bordeNutricion" ancho alPresionar={() => ir('plan')} />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Boton texto="Plan y compras" variante="bordeNutricion" estilo={{ flex: 1 }} alPresionar={() => ir('plan')} />
+            <Boton texto="Recetas" variante="bordeNutricion" estilo={{ flex: 1 }} alPresionar={() => ir('recetas')} />
+          </View>
 
           {m.diaVacio && (
             <T estilo={{ padding: 16, borderRadius: 14, backgroundColor: c.nutricionTinte, overflow: 'hidden' }}>
@@ -148,8 +151,15 @@ function FormComida({ momento, guardando, alCancelar, alGuardar }: { momento: st
     );
   };
 
+  const usarCalculo = (k: { nombre: string; kcal: number; proteinaG: number; carbosG: number; grasasG: number }) => {
+    const nuevo = { nombre: k.nombre, kcal: String(k.kcal), proteinaG: String(k.proteinaG), carbosG: String(k.carbosG), grasasG: String(k.grasasG) };
+    setB(nuevo);
+    setErrores(validarComida(nuevo));
+  };
+
   return (
     <View accessibilityLabel={`Agregar comida a ${momento}`} style={s.tarjeta}>
+      <Calculadora alUsar={usarCalculo} />
       {campo('nombre', 'Qué comiste', 'default', true)}
       {sugerencias.length > 0 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -166,6 +176,52 @@ function FormComida({ momento, guardando, alCancelar, alGuardar }: { momento: st
         <Boton texto="Cancelar" variante="neutro" alPresionar={alCancelar} />
         <Boton texto={guardando ? 'Guardando…' : 'Guardar comida'} variante="nutricion" desactivado={guardando} alPresionar={() => void enviar()} />
       </View>
+    </View>
+  );
+}
+
+function Calculadora({ alUsar }: { alUsar: (k: { nombre: string; kcal: number; proteinaG: number; carbosG: number; grasasG: number }) => void }) {
+  const [abierta, setAbierta] = useState(false);
+  const [texto, setTexto] = useState('');
+  const [elegido, setElegido] = useState<AlimentoBase | null>(null);
+  const [cantidad, setCantidad] = useState('1');
+  const [unidad, setUnidad] = useState<'porcion' | 'g'>('porcion');
+  const resultados = elegido ? [] : buscarAlimentos(texto, 6);
+  const n = Number(cantidad.replace(',', '.'));
+  const valida = Number.isFinite(n) && n > 0 && n <= (unidad === 'g' ? 3000 : 20);
+  const calc = elegido && valida ? calcularAlimento(elegido, n, unidad) : null;
+
+  if (!abierta) return <Boton texto="Calcular calorías de un alimento" chico variante="bordeNutricion" icono={<Calculator size={16} color={c.nutricion} />} alPresionar={() => setAbierta(true)} />;
+  return (
+    <View accessibilityLabel="Calculadora de calorías" style={{ gap: 8, padding: 12, borderRadius: 12, backgroundColor: c.fondo }}>
+      {!elegido ? (
+        <>
+          <T estilo={s.etiqueta}>Buscar alimento</T>
+          <TextInput accessibilityLabel="Buscar alimento" value={texto} onChangeText={setTexto} placeholder="Ej.: arroz, pollo, plátano" placeholderTextColor={c.tintaSuave} style={s.input} />
+          {texto.trim().length >= 2 && resultados.length === 0 && <T estilo={[s.chico, s.suave]}>No lo encontramos. Escribe los valores a mano más abajo.</T>}
+          {resultados.map((a) => (
+            <Pressable key={a.id} accessibilityRole="button" onPress={() => { setElegido(a); setCantidad('1'); setUnidad('porcion'); }} style={{ minHeight: 52, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 10, backgroundColor: c.superficie }}>
+              <T>{a.nombre}</T>
+              <T estilo={[s.chico, s.suave]}>{a.kcal} kcal por 100 g · {a.porcion.nombre} = {a.porcion.gramos} g</T>
+            </Pressable>
+          ))}
+        </>
+      ) : (
+        <>
+          <View style={s.seccionCab}><T estilo={[s.fuerte, { flexShrink: 1 }]}>{elegido.nombre}</T><Enlace texto="Cambiar" alPresionar={() => setElegido(null)} /></View>
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <T estilo={s.etiqueta}>Cantidad</T>
+              <TextInput accessibilityLabel="Cantidad" keyboardType="decimal-pad" value={cantidad} onChangeText={setCantidad} style={[s.input, !valida ? { borderColor: c.error } : null]} />
+            </View>
+            <Segmentado etiqueta="Unidad" valor={unidad} alCambiar={(u) => { setUnidad(u); setCantidad(u === 'g' ? String(elegido.porcion.gramos) : '1'); }} opciones={[{ id: 'porcion', nombre: 'Porción' }, { id: 'g', nombre: 'Gramos' }]} estilo={{ flex: 1 }} />
+          </View>
+          {!valida && <T estilo={s.error}>{unidad === 'g' ? 'Usa entre 1 y 3.000 g.' : 'Usa entre 0,25 y 20 porciones.'}</T>}
+          {unidad === 'porcion' && <T estilo={s.meta}>1 porción = {elegido.porcion.nombre} ({elegido.porcion.gramos} g)</T>}
+          {calc && <T accessibilityLiveRegion="polite" estilo={s.chico}>{formatearNumero(calc.kcal)} kcal · {formatearNumero(calc.proteinaG, 1)} g proteína · {formatearNumero(calc.carbosG, 1)} g carbos · {formatearNumero(calc.grasasG, 1)} g grasas ({calc.gramos} g)</T>}
+          <Boton texto="Usar estos valores" chico variante="nutricion" desactivado={!calc} alPresionar={() => { if (calc) { alUsar(calc); setAbierta(false); setElegido(null); setTexto(''); } }} />
+        </>
+      )}
     </View>
   );
 }

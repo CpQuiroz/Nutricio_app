@@ -7,7 +7,7 @@
 // Con E2E_BORRAR_CUENTA=1 termina borrando la cuenta de prueba (y sus fotos).
 
 import { createClient } from '@supabase/supabase-js';
-import { generarPlanSemanal, hoyISO, inicioSemana, resumirSemana, type Perfil } from '@nutri/core';
+import { generarPlanSemanal, hoyISO, inicioSemana, PREFERENCIAS_INICIALES, resumirSemana, type Perfil } from '@nutri/core';
 import { asistenteHttp, crearRepositorioSupabase } from '@nutri/datos';
 
 const env = (k: string) => {
@@ -33,6 +33,11 @@ async function main() {
   const perfil: Perfil = { pesoKg: 78, alturaCm: 178, edad: 34, sexo: 'm', plazoMeses: 3, ritmo: 'moderado', deporte: 'hyrox', diasSemana: [true, false, true, true, false, true, false] };
   await repo.guardarPerfil(perfil);
   ok('perfil guardado y leído', (await repo.obtenerPerfil())?.deporte === 'hyrox');
+
+  await repo.guardarPerfil({ ...perfil, ritmo: 'volumen' });
+  ok('ritmo nuevo (volumen) aceptado por la base', (await repo.obtenerPerfil())?.ritmo === 'volumen');
+  await repo.guardarPreferencias({ ...PREFERENCIAS_INICIALES, dieta: 'vegana', planAlimentacion: 'vegetariano', programa: 'casa-8', programaInicio: hoy });
+  ok('preferencias del cuestionario', (await repo.obtenerPreferencias())?.programa === 'casa-8');
 
   await repo.guardarPeso(hoy, 78);
   await repo.guardarPeso(hoy, 77.5);

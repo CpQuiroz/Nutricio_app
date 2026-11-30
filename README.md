@@ -52,7 +52,7 @@ npm run dev:mobile
 ## Configurar con Supabase (datos en la nube)
 
 1. Crea un proyecto **nuevo** en https://supabase.com (plan Free). No uses los proyectos de Bitácora.
-2. En *SQL Editor*, ejecuta en orden las dos migraciones de `supabase/migrations/`
+2. En *SQL Editor*, ejecuta en orden las tres migraciones de `supabase/migrations/`
    (o con la CLI: `supabase link` y `supabase db push`). La segunda crea el
    bucket privado `fotos-progreso` y la función `borrar_mi_cuenta()`.
 3. En *Authentication → Providers*, deja activo **Email**. Si quieres entrar
@@ -109,9 +109,9 @@ Build local (sin EAS). Antes de cada build sube `version` y
 npm run verificar
 ```
 
-Corre typecheck de todos los paquetes y los tests (core 48, datos 18, api 8,
-web 19). El mismo chequeo corre en GitHub Actions (`.github/workflows/nutricion.yml`)
-cuando cambia `nutricion/`. Para revisar que Metro compila la app móvil:
+Corre typecheck de todos los paquetes y los tests (core 79, datos 26, api 8,
+web 28). El flujo de GitHub Actions está en `ci/github-actions.yml`: cópialo a
+`.github/workflows/` del repositorio propio de la app. Para revisar que Metro compila la app móvil:
 
 ```bash
 cd mobile && npx expo export --platform android
@@ -123,7 +123,12 @@ cd mobile && npx expo export --platform android
 - **Mi objetivo**: datos, plazo, ritmo, deporte y días; plan calculado al instante; historial de peso. Subpantallas **Progreso** (medidas y fotos privadas) y **Cuenta** (exportar datos, borrar cuenta, cerrar sesión, privacidad).
 - **Entrenar**: semana, sesión del día por deporte, series, carga por ejercicio, **marcas personales** e historial.
 - **Comidas**: registro por momento con alimentos frecuentes, agua y proteína. Subpantalla **Plan de comidas** semanal ajustado a tu meta, con **lista de compras**.
-- **Asistente**: reporte semanal, mejoras, preguntas rápidas y abiertas; nunca da consejo médico.
+- **Asistente**: reporte semanal, mejoras, preguntas rápidas y abiertas; nunca da consejo médico. Subpantalla **Consejos** personalizados de alimentación, salud, descanso y estado físico.
+- **Cuestionario** (5 pasos): con tus datos, objetivo, deporte, nivel, equipamiento, lesiones, dieta, restricciones y hábitos recomienda uno de **6 planes de alimentación** (flexible, equilibrado, alto en proteína, bajo en carbohidratos, vegetariano, ayuno 16:8) y un **programa de entrenamiento** (7 plantillas), explicando por qué.
+- **Recetas**: 32 recetas con ingredientes, pasos y filtros por dieta y alérgenos; el plan semanal usa solo las compatibles.
+- **Calculadora de calorías**: 75 alimentos por 100 g, por gramos o porciones.
+- **Videos**: cada ejercicio abre la búsqueda de su técnica en YouTube (o un video elegido si se define `video` en la plantilla).
+- **Evolución**: gráficos de peso, cintura, calorías, proteína, entrenos por semana y sueño, con tabla equivalente.
 - Ingreso con correo, recuperar contraseña, web instalable (PWA), íconos y splash de la app móvil.
 
 Pasos para publicar y estado del despliegue: `docs/LANZAMIENTO.md`.

@@ -36,6 +36,13 @@ export function Hoy() {
 
       {vm && (
         <>
+          {vm.sinCuestionario && (
+            <View style={s.tarjeta}>
+              <T estilo={s.seccionTitulo}>Personaliza tu plan</T>
+              <T>Responde el cuestionario (2 minutos) y te armamos un plan de alimentación y un programa de entreno a tu medida.</T>
+              <Boton texto="Responder el cuestionario" variante="nutricion" alPresionar={() => ir('cuestionario')} />
+            </View>
+          )}
           <View accessibilityLabel="Marcador del día" style={{ backgroundColor: c.oscuro, borderRadius: 20, paddingVertical: 20, flexDirection: 'row' }}>
             <Pressable accessibilityRole="link" accessibilityLabel={`${vm.kcalPasadas ? 'Pasaste tu meta por' : 'Por comer'} ${vm.kcalPasadas || vm.kcalRestantes} kcal de ${vm.plan.kcalObjetivo}. Abrir comidas`} onPress={() => ir('comidas')} style={{ flex: 1, paddingHorizontal: 20, gap: 4, borderRightWidth: 1, borderRightColor: c.oscuroLinea }}>
               <Text style={{ fontSize: 14, color: c.oscuroTexto }}>{vm.kcalPasadas ? 'Pasaste tu meta' : 'Por comer'}</Text>
@@ -122,7 +129,11 @@ export function Hoy() {
                 </Pressable>
               ))}
             </View>
-            <Enlace texto="Preguntar al asistente" alPresionar={() => ir('asistente')} />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 16 }}>
+              <Enlace texto="Preguntar al asistente" alPresionar={() => ir('asistente')} />
+              <Enlace texto="Ver consejos" alPresionar={() => ir('consejos')} />
+              <Enlace texto="Ver mi evolución" alPresionar={() => ir('progreso')} />
+            </View>
           </View>
         </>
       )}

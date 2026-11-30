@@ -3,12 +3,13 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { ArrowUp } from 'lucide-react-native';
 import { PREGUNTAS_RAPIDAS } from '@nutri/core';
 import { useAsistente } from '@nutri/datos';
-import { Boton, Cabecera, Cargando, color as c, ErrorCarga, s, T } from '../ui';
+import { Boton, Cabecera, Cargando, color as c, Enlace, ErrorCarga, s, T, useIr } from '../ui';
 
 const burbujaIA = { alignSelf: 'flex-start', maxWidth: '86%', backgroundColor: c.superficie, borderRadius: 16, borderTopLeftRadius: 4, paddingVertical: 12, paddingHorizontal: 14, gap: 4 } as const;
 
 export function Asistente() {
   const a = useAsistente();
+  const ir = useIr();
   const [borrador, setBorrador] = useState('');
   const puede = borrador.trim().length > 0 && !a.escribiendo;
   const enviar = () => {
@@ -61,6 +62,7 @@ export function Asistente() {
             )}
           </View>
 
+          <Enlace texto="Ver consejos de alimentación, salud y estado físico" alPresionar={() => ir('consejos')} />
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
             <TextInput
               accessibilityLabel="Tu consulta"

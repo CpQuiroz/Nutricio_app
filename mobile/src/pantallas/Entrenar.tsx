@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
-import { ChevronDown, Trophy } from 'lucide-react-native';
-import { fechaCorta, formatearNumero, type EstadoSesion } from '@nutri/core';
+import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { ChevronDown, PlayCircle, Trophy } from 'lucide-react-native';
+import { fechaCorta, formatearNumero, urlVideo, type EstadoSesion } from '@nutri/core';
 import { useEntrenar } from '@nutri/datos';
-import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, CONDENSADA, ErrorCarga, s, SinPerfil, T } from '../ui';
+import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, CONDENSADA, Enlace, ErrorCarga, s, SinPerfil, T, useIr } from '../ui';
 
 const ESTADO: Record<EstadoSesion, string> = { hecha: 'Hecha', pendiente: 'Sin terminar', descanso: 'Descanso' };
 
 export function Entrenar() {
   const e = useEntrenar();
+  const ir = useIr();
   return (
     <View style={s.pantalla}>
       <Cabecera meta={e.plantilla ? `Sesión de hoy · ${e.plantilla.minutos} min` : 'Tu semana de entreno'} titulo="Entrenar" />
@@ -19,6 +20,16 @@ export function Entrenar() {
 
       {e.estado === 'listo' && !e.sinPerfil && (
         <>
+          <View style={[s.tarjeta, { gap: 4 }]}>
+            {e.programa ? (
+              <>
+                <T estilo={s.meta}>Programa · semana {e.semanaPrograma} de {e.programa.semanas}</T>
+                <T estilo={s.fuerte}>{e.programa.nombre}</T>
+              </>
+            ) : <T estilo={s.chico}>Sin programa: rotamos sesiones de tu deporte.</T>}
+            <Enlace texto={e.programa ? 'Cambiar de programa' : 'Elegir un programa'} alPresionar={() => ir('programas')} />
+          </View>
+
           <View style={s.seccion}>
             <View style={s.seccionCab}>
               <T estilo={s.seccionTitulo} accessibilityRole="header">Tus días de entreno</T>
@@ -74,6 +85,10 @@ export function Entrenar() {
                         </View>
                       </Pressable>
                       {abierto && <T estilo={[s.chico, { backgroundColor: c.fondo, borderRadius: 10, padding: 12 }]}>{ej.tecnica}</T>}
+                      <Pressable accessibilityRole="link" accessibilityLabel={`Ver video de ${ej.nombre} (abre YouTube)`} onPress={() => void Linking.openURL(urlVideo(ej))} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+                        <PlayCircle size={18} color={c.entreno} />
+                        <Text style={{ fontSize: 14, fontWeight: '700', color: c.entreno, textDecorationLine: 'underline' }}>Ver video</Text>
+                      </Pressable>
                       <CampoCarga ejercicio={ej.nombre} valor={e.cargas[i] ?? null} nuevaMarca={e.nuevaMarca[i] ?? false} alGuardar={(kg) => e.cambiarCarga(i, kg)} />
                       <View accessibilityLabel={`Series de ${ej.nombre}`} style={{ flexDirection: 'row', gap: 8 }}>
                         {fila.map((hecha, j) => (

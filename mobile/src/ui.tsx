@@ -11,8 +11,8 @@ export { c as color };
 export const CONDENSADA = 'ArchivoNarrow_700Bold';
 
 export type Pestana = 'hoy' | 'objetivo' | 'entrenar' | 'comidas' | 'asistente';
-export type Ruta = Pestana | 'progreso' | 'plan' | 'cuenta' | 'privacidad';
-export const PADRE: Record<Ruta, Pestana> = { hoy: 'hoy', objetivo: 'objetivo', entrenar: 'entrenar', comidas: 'comidas', asistente: 'asistente', progreso: 'objetivo', cuenta: 'objetivo', privacidad: 'objetivo', plan: 'comidas' };
+export type Ruta = Pestana | 'progreso' | 'plan' | 'cuenta' | 'privacidad' | 'cuestionario' | 'recetas' | 'programas' | 'consejos';
+export const PADRE: Record<Ruta, Pestana> = { hoy: 'hoy', objetivo: 'objetivo', entrenar: 'entrenar', comidas: 'comidas', asistente: 'asistente', progreso: 'objetivo', cuenta: 'objetivo', privacidad: 'objetivo', plan: 'comidas', cuestionario: 'objetivo', recetas: 'comidas', programas: 'entrenar', consejos: 'asistente' };
 export const NavCtx = createContext<(r: Ruta) => void>(() => {});
 export const useIr = () => useContext(NavCtx);
 
@@ -207,7 +207,8 @@ export function SinPerfil({ que }: { que: string }) {
     <View style={s.tarjeta}>
       <T estilo={s.seccionTitulo}>Primero, tu objetivo</T>
       <T>Con tu peso, altura, edad y días de entreno calculamos tu meta de calorías y {que}.</T>
-      <Boton texto="Definir mi objetivo" variante="nutricion" alPresionar={() => ir('objetivo')} />
+      <Boton texto="Responder el cuestionario" variante="nutricion" alPresionar={() => ir('cuestionario')} />
+      <T estilo={s.meta}>Son 5 pasos cortos. Al final te recomendamos un plan de alimentación y un programa de entrenamiento.</T>
     </View>
   );
 }
