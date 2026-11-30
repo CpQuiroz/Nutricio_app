@@ -7,20 +7,21 @@
     "userInterfaceStyle": "light",
     "backgroundColor": "#EFF1EE",
     "ios": {
-      "bundleIdentifier": "cl.estratotech.nutricion",
+      "bundleIdentifier": "cl.cpquiroz.nutricion",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "cl.estratotech.nutricion",
+      "package": "cl.cpquiroz.nutricion",
       "versionCode": 1,
       "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/icono-adaptativo.png",
         "backgroundColor": "#17191C"
-      }
+      },
+      "allowBackup": false
     },
     "icon": "./assets/icono.png",
     "splash": {
@@ -39,7 +40,8 @@
           "cameraPermission": "La app usa la cámara solo para tomar tus fotos de progreso, que son privadas."
         }
       ],
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ]
   }
 }

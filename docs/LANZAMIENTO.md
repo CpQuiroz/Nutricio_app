@@ -36,7 +36,7 @@ carpeta `nutricion/` en la rama `claude/hopeful-planck-jgjqd1` del repo de Bitá
 - [ ] Probar en un teléfono Android y uno iPhone (o emuladores): ingreso, fotos con cámara y galería, teclado en formularios, lector de pantalla (TalkBack / VoiceOver).
 - [ ] `npx expo install --check` con internet (en la sesión de desarrollo estaba bloqueado).
 - [ ] Build local: `npx expo run:android --variant release` / Xcode. Subir `version` y `versionCode` en `app.json`.
-- [ ] Cambiar el identificador `cl.estratotech.nutricion` (aún tiene el nombre de EstratoTech) o cambiarlo antes del primer envío (no se puede cambiar después).
+- [x] Identificador `cl.cpquiroz.nutricion` (ya no usa el nombre de EstratoTech; no se puede cambiar tras publicar en tiendas) o cambiarlo antes del primer envío (no se puede cambiar después).
 
 ## 4. Tiendas
 - [ ] Google Play (US$25 una vez) y/o Apple Developer (US$99/año).

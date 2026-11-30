@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { hoyISO } from '@nutri/core';
+import { almacenSeguro } from './almacenSeguro';
 import { asistenteHttp, asistenteLocal, crearRepositorioLocal, crearRepositorioSupabase, semillaDemo, type Almacen, type ContextoApp } from '@nutri/datos';
 
 // Variables EXPO_PUBLIC_*: se incrustan en la app, así que solo valores públicos
@@ -12,7 +13,7 @@ const URL_API = process.env.EXPO_PUBLIC_API_URL;
 export const supabase: SupabaseClient | null =
   URL_SUPABASE && CLAVE_ANON
     ? createClient(URL_SUPABASE, CLAVE_ANON, {
-        auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+        auth: { storage: almacenSeguro, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
       })
     : null;
 
