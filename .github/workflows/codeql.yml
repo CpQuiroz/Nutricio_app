@@ -25,3 +25,9 @@ jobs:
           languages: javascript-typescript
           queries: security-extended
       - uses: github/codeql-action/analyze@v4
+        with:
+          output: resultados-codeql
+      - uses: actions/upload-artifact@v7
+        with:
+          name: codeql-sarif
+          path: resultados-codeql
