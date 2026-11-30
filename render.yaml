@@ -29,6 +29,30 @@ services:
     runtime: static
     buildCommand: npm ci --workspace @nutri/web --workspace @nutri/datos --workspace @nutri/core --include-workspace-root && npm run build --workspace @nutri/web
     staticPublishPath: web/dist
+    # Cabeceras de seguridad (OWASP ASVS V3/V14). Si cambian Supabase o la API,
+    # actualiza connect-src e img-src.
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://ebqwniergdsiydlcjhik.supabase.co; connect-src 'self' https://ebqwniergdsiydlcjhik.supabase.co wss://ebqwniergdsiydlcjhik.supabase.co https://nutri-api-trtc.onrender.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=63072000; includeSubDomains; preload
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
     envVars:
       - key: VITE_SUPABASE_URL
         sync: false

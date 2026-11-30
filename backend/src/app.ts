@@ -31,6 +31,17 @@ export function crearApp(dep: Dependencias) {
   const uso = new Map<string, { dia: string; n: number }>();
 
   app.disable('x-powered-by');
+  // Cabeceras de seguridad para una API JSON (OWASP API8 / ASVS V3).
+  app.use((_req, res, next) => {
+    res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   app.use(express.json({ limit: '64kb' }));
   app.use((req, res, next) => {
     const origen = req.header('origin');

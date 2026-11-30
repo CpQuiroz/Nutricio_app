@@ -101,7 +101,7 @@ Build local (sin EAS). Antes de cada build sube `version` y
 
 ## Seguridad de dependencias
 
-Regla del proyecto: **cero vulnerabilidades** (ninguna severidad). `npm run auditar` falla si `npm audit` encuentra alguna; corre en CI en cada cambio y cada lunes. Si una librería transitiva no tiene arreglo, se fuerza la versión segura con `overrides` en `package.json` (hoy: `minimatch` dentro de `@expo/fingerprint`).
+Regla del proyecto: **cero vulnerabilidades** (ninguna severidad). `npm run auditar` falla si `npm audit` encuentra alguna; corre en CI en cada cambio y cada lunes. Si una librería transitiva no tiene arreglo, se fuerza la versión segura con `overrides` en `package.json` (hoy: `minimatch` dentro de `@expo/fingerprint`; tras cambiarlos corre `npm install && npm dedupe` y confirma `npm ls` sin faltantes).
 
 ## Verificar
 
@@ -138,7 +138,7 @@ Ejercita ingreso, todas las tablas, Storage privado, el asistente en Render y el
 borrado de cuenta, con el mismo código de la app. Usa una cuenta de prueba:
 
 ```bash
-cd backend && SUPABASE_URL=... SUPABASE_ANON_KEY=... API_URL=https://nutri-api-79n4.onrender.com E2E_CORREO=... E2E_CLAVE=... E2E_BORRAR_CUENTA=1 npm run humo
+cd backend && SUPABASE_URL=... SUPABASE_ANON_KEY=... API_URL=https://nutri-api-trtc.onrender.com E2E_CORREO=... E2E_CLAVE=... E2E_BORRAR_CUENTA=1 npm run humo
 ```
 
 ## Cálculo nutricional

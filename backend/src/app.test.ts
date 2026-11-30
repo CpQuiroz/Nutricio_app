@@ -23,6 +23,20 @@ describe('API del asistente', () => {
     expect(r.body).toEqual({ ok: true, llm: 'reglas' });
   });
 
+  it('envía cabeceras de seguridad y no revela la tecnología', async () => {
+    const r = await request(crearApp(dep())).get('/salud');
+    expect(r.headers['x-powered-by']).toBeUndefined();
+    expect(r.headers['content-security-policy']).toContain("default-src 'none'");
+    expect(r.headers['x-content-type-options']).toBe('nosniff');
+    expect(r.headers['strict-transport-security']).toContain('max-age=');
+    expect(r.headers['cache-control']).toBe('no-store');
+  });
+
+  it('CORS solo para orígenes permitidos', async () => {
+    const otro = await request(crearApp(dep())).options('/asistente/mensaje').set('origin', 'https://malicioso.example');
+    expect(otro.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
   it('401 sin token o con token inválido', async () => {
     const app = crearApp(dep());
     expect((await request(app).post('/asistente/mensaje').send({})).status).toBe(401);
