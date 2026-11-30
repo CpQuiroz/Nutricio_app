@@ -27,6 +27,12 @@ jobs:
       - uses: github/codeql-action/analyze@v4
         with:
           output: resultados-codeql
+      - name: Resumen de hallazgos
+        run: |
+          for f in resultados-codeql/*.sarif; do
+            jq -r '.runs[].results[] | "HALLAZGO \(.level // "warning") \(.ruleId) \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"' "$f"
+          done
+          echo "TOTAL $(jq '[.runs[].results[]] | length' resultados-codeql/*.sarif | paste -sd+ | bc)"
       - uses: actions/upload-artifact@v7
         with:
           name: codeql-sarif
