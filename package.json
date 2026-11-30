@@ -1,0 +1,24 @@
+{
+  "name": "nutricion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App Nutrición y Entrenamiento — web, móvil y API. Producto independiente de Bitácora.",
+  "workspaces": [
+    "packages/core",
+    "packages/datos",
+    "api",
+    "web",
+    "mobile"
+  ],
+  "scripts": {
+    "test": "npm run test -w packages/core -w packages/datos -w api -w web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "verificar": "npm run typecheck && npm test",
+    "dev:web": "npm run dev -w web",
+    "dev:api": "npm run dev -w api",
+    "dev:mobile": "npm run start -w mobile"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

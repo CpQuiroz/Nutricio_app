@@ -1,0 +1,42 @@
+# Blueprint de Render. Mientras la app viva en el repo de Bitácora, en Render
+# apunta "Blueprint path" a nutricion/render.yaml. Si la mueves a su propio
+# repo, borra las líneas rootDir.
+services:
+  # API del asistente — ÚNICO servicio pagado (plan starter = siempre encendido).
+  - type: web
+    name: nutri-api
+    runtime: node
+    plan: starter
+    rootDir: nutricion
+    buildCommand: npm ci --workspace @nutri/api --workspace @nutri/core --include-workspace-root
+    startCommand: npm run start --workspace @nutri/api
+    healthCheckPath: /salud
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: ORIGENES_PERMITIDOS
+        sync: false
+      - key: ASISTENTE_LLM
+        value: reglas
+      - key: ASISTENTE_LIMITE_DIARIO
+        value: "20"
+
+  # Web estática — gratis en Render.
+  - type: web
+    name: nutri-web
+    runtime: static
+    rootDir: nutricion
+    buildCommand: npm ci --workspace @nutri/web --workspace @nutri/datos --workspace @nutri/core --include-workspace-root && npm run build --workspace @nutri/web
+    staticPublishPath: web/dist
+    envVars:
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      - key: VITE_API_URL
+        sync: false
