@@ -1,0 +1,29 @@
+# CI de la App Nutrición y Entrenamiento.
+name: verificar
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck y tests
+        run: npm run verificar
+      - name: Build web
+        run: npm run build -w @nutri/web
+      - name: Bundle Android (Metro)
+        working-directory: mobile
+        run: npx expo export --platform android --output-dir /tmp/expo-android
+        env:
+          CI: '1'

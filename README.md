@@ -5,10 +5,7 @@ diaria y rutinas de CrossFit, HYROX, artes marciales o fuerza. Web responsiva
 y app móvil (Expo) con la misma lógica y las mismas 5 pantallas del canvas de
 diseño: **Hoy, Mi objetivo, Entrenar, Comidas y Asistente**.
 
-> Producto independiente de Bitácora. Vive en `nutricion/` con su propio
-> `package.json` y no entra en los workspaces ni en `verificar.sh` de
-> Bitácora. Para moverlo a su propio repo:
-> `git subtree split --prefix nutricion -b nutricion-solo`.
+> Producto independiente, con repositorio, base de datos y despliegue propios.
 
 ## Estructura
 
@@ -28,10 +25,6 @@ diseño: **Hoy, Mi objetivo, Entrenar, Comidas y Asistente**.
 - Para móvil: Android Studio (emulador o teléfono por USB) o Xcode. Builds solo locales.
 
 ## Probar en 2 minutos (modo demo, sin cuentas)
-
-```bash
-cd nutricion
-```
 
 ```bash
 npm install
@@ -90,8 +83,7 @@ del propio cliente.
 - `nutri-api`: Node, plan **Starter** (el único pago: mantiene la API siempre encendida).
 - `nutri-web`: sitio estático, **gratis**.
 
-En Render: *New → Blueprint*, elige el repo y como ruta del blueprint
-`nutricion/render.yaml`. Completa las variables marcadas `sync: false`.
+En Render: *New → Blueprint* y elige este repositorio. Completa las variables marcadas `sync: false`.
 En `ORIGENES_PERMITIDOS` pon la URL de `nutri-web`.
 
 ## Móvil
@@ -110,8 +102,7 @@ npm run verificar
 ```
 
 Corre typecheck de todos los paquetes y los tests (core 79, datos 26, api 8,
-web 28). El flujo de GitHub Actions está en `ci/github-actions.yml`: cópialo a
-`.github/workflows/` del repositorio propio de la app. Para revisar que Metro compila la app móvil:
+web 28). El mismo chequeo corre en GitHub Actions (`.github/workflows/verificar.yml`). Para revisar que Metro compila la app móvil:
 
 ```bash
 cd mobile && npx expo export --platform android
