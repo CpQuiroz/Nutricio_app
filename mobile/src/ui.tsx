@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
-import { AccessibilityInfo, ActivityIndicator, findNodeHandle, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, findNodeHandle, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { Minus, Plus, X } from 'lucide-react-native';
 import { tema } from '@nutri/core';
 
@@ -43,6 +43,7 @@ export function Cabecera({ meta, titulo, derecha }: { meta?: string; titulo: str
   const ref = useRef<Text>(null);
   // Al entrar a la pestaña, el lector de pantalla parte por el título.
   useEffect(() => {
+    if (Platform.OS === 'web') return; // findNodeHandle no existe en react-native-web
     const n = ref.current ? findNodeHandle(ref.current) : null;
     if (n) AccessibilityInfo.setAccessibilityFocus(n);
   }, []);
