@@ -126,7 +126,16 @@ cd mobile && npx expo export --platform android
 - **Asistente**: reporte semanal, mejoras, preguntas rápidas y abiertas; nunca da consejo médico.
 - Ingreso con correo, recuperar contraseña, web instalable (PWA), íconos y splash de la app móvil.
 
-Pasos para publicar: `docs/LANZAMIENTO.md`.
+Pasos para publicar y estado del despliegue: `docs/LANZAMIENTO.md`.
+
+### Prueba de humo contra producción
+
+Ejercita ingreso, todas las tablas, Storage privado, el asistente en Render y el
+borrado de cuenta, con el mismo código de la app. Usa una cuenta de prueba:
+
+```bash
+cd api && SUPABASE_URL=... SUPABASE_ANON_KEY=... API_URL=https://nutri-api-79n4.onrender.com E2E_CORREO=... E2E_CLAVE=... E2E_BORRAR_CUENTA=1 npm run humo
+```
 
 ## Cálculo nutricional
 
