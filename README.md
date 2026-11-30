@@ -95,6 +95,10 @@ cd mobile && npx expo run:android
 Build local (sin EAS). Antes de cada build sube `version` y
 `android.versionCode` en `mobile/app.json`.
 
+## Seguridad de dependencias
+
+Regla del proyecto: **cero vulnerabilidades** (ninguna severidad). `npm run auditar` falla si `npm audit` encuentra alguna; corre en CI en cada cambio y cada lunes. Si una librería transitiva no tiene arreglo, se fuerza la versión segura con `overrides` en `package.json` (hoy: `minimatch` dentro de `@expo/fingerprint`).
+
 ## Verificar
 
 ```bash

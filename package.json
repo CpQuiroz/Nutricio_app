@@ -16,9 +16,15 @@
     "verificar": "npm run typecheck && npm test",
     "dev:web": "npm run dev -w web",
     "dev:backend": "npm run dev -w backend",
-    "dev:mobile": "npm run start -w mobile"
+    "dev:mobile": "npm run start -w mobile",
+    "auditar": "npm audit --audit-level=low"
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.9"
+    }
   }
 }
