@@ -1,0 +1,112 @@
+import { Pressable, Text, View } from 'react-native';
+import { ChevronDown } from 'lucide-react-native';
+import { fechaCorta, type EstadoSesion } from '@nutri/core';
+import { useEntrenar } from '@nutri/datos';
+import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, ErrorCarga, s, SinPerfil, T } from '../ui';
+
+const ESTADO: Record<EstadoSesion, string> = { hecha: 'Hecha', pendiente: 'Sin terminar', descanso: 'Descanso' };
+
+export function Entrenar() {
+  const e = useEntrenar();
+  return (
+    <View style={s.pantalla}>
+      <Cabecera meta={e.plantilla ? `Sesión de hoy · ${e.plantilla.minutos} min` : 'Tu semana de entreno'} titulo="Entrenar" />
+      <AvisoAccion mensaje={e.errorAccion} alCerrar={e.limpiarError} />
+      {e.estado === 'cargando' && <Cargando texto="Cargando tu sesión…" />}
+      {e.estado === 'error' && <ErrorCarga mensaje={e.error ?? ''} alReintentar={e.recargar} />}
+      {e.sinPerfil && <SinPerfil que="tu rutina de la semana" />}
+
+      {e.estado === 'listo' && !e.sinPerfil && (
+        <>
+          <View style={s.seccion}>
+            <View style={s.seccionCab}>
+              <T estilo={s.seccionTitulo} accessibilityRole="header">Tus días de entreno</T>
+              <T estilo={s.meta}>{e.diasPlanificados} de 7</T>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {e.semana.map((d, i) => (
+                <Pressable
+                  key={d.fecha}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: d.planificado }}
+                  accessibilityLabel={`${d.nombre} ${d.dia}${d.esHoy ? ', hoy' : ''}${d.planificado ? ', día de entreno' : ', descanso'}${d.hecho ? ', entrenado' : ''}`}
+                  onPress={() => e.alternarDia(i)}
+                  style={{ flex: 1, minHeight: 56, borderRadius: 10, borderWidth: d.esHoy ? 2 : 1, borderColor: d.esHoy ? c.tinta : d.planificado ? c.entreno : c.linea, backgroundColor: d.planificado ? c.entrenoTinte : c.superficie, alignItems: 'center', justifyContent: 'center', gap: 2 }}
+                >
+                  <Text style={{ fontSize: 12, color: d.planificado ? c.entreno : c.tinta }}>{d.inicial}</Text>
+                  <Text style={{ fontSize: 20, fontWeight: '800', color: d.planificado ? c.entreno : c.tinta }}>{d.dia}</Text>
+                  {d.hecho && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.entreno }} />}
+                </Pressable>
+              ))}
+            </View>
+            <T estilo={s.meta}>Toca un día para sumarlo o quitarlo. El marco negro es hoy; el punto, un día entrenado.</T>
+          </View>
+
+          {e.esDescanso ? (
+            <View style={s.tarjeta}>
+              <T estilo={s.subtitulo}>Hoy es día de descanso</T>
+              <T>El músculo se arma cuando descansas. Si quieres moverte, 20 minutos de caminata o movilidad suman sin restar recuperación.</T>
+              <Boton texto="Entrenar igual" variante="bordeEntreno" alPresionar={e.entrenarIgual} />
+            </View>
+          ) : (
+            e.plantilla && (
+              <View style={{ gap: 12 }}>
+                <View style={[s.seccionCab, { alignItems: 'flex-end' }]}>
+                  <T estilo={[s.subtitulo, { flexShrink: 1 }]} accessibilityRole="header">{e.plantilla.nombre}</T>
+                  <Text style={{ fontSize: 32, fontWeight: '800', color: c.entreno }}>{e.hechas}<Text style={{ fontSize: 16, color: c.tintaSuave }}>/{e.total} series</Text></Text>
+                </View>
+                <Barra pct={e.pct} etiqueta="Series completadas" colorRelleno={c.entreno} />
+                {e.completa && <Text accessibilityLiveRegion="polite" style={{ backgroundColor: c.entrenoTinte, color: c.entreno, borderRadius: 12, padding: 12, fontSize: 14, fontWeight: '700', overflow: 'hidden' }}>Sesión completa. Cuéntale al asistente cómo te sentiste para ajustar la próxima.</Text>}
+                {e.plantilla.ejercicios.map((ej, i) => {
+                  const fila = e.series[i] ?? [];
+                  const abierto = e.abierto === i;
+                  return (
+                    <View key={ej.nombre} style={{ backgroundColor: c.superficie, borderRadius: 14, paddingHorizontal: 16, paddingBottom: 16, paddingTop: 4, gap: 8 }}>
+                      <Pressable accessibilityRole="button" accessibilityState={{ expanded: abierto }} accessibilityHint={abierto ? 'Oculta la técnica' : 'Muestra la técnica'} onPress={() => e.alternarAbierto(i)} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 56, gap: 12 }}>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <T estilo={s.fuerte}>{ej.nombre}</T>
+                          <T estilo={[s.chico, s.suave]}>{ej.objetivo} · {fila.filter(Boolean).length} de {fila.length}</T>
+                        </View>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          <Text style={{ fontSize: 14, fontWeight: '700', color: c.entreno }}>{abierto ? 'Ocultar' : 'Técnica'}</Text>
+                          <ChevronDown size={16} strokeWidth={2.25} color={c.entreno} style={{ transform: [{ rotate: abierto ? '180deg' : '0deg' }] }} />
+                        </View>
+                      </Pressable>
+                      {abierto && <T estilo={[s.chico, { backgroundColor: c.fondo, borderRadius: 10, padding: 12 }]}>{ej.tecnica}</T>}
+                      <View accessibilityLabel={`Series de ${ej.nombre}`} style={{ flexDirection: 'row', gap: 8 }}>
+                        {fila.map((hecha, j) => (
+                          <Pressable key={j} accessibilityRole="checkbox" accessibilityState={{ checked: hecha }} accessibilityLabel={`Serie ${j + 1} de ${ej.nombre}`} onPress={() => e.alternarSerie(i, j)} style={{ flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: hecha ? c.entreno : c.linea, backgroundColor: hecha ? c.entreno : c.superficie, alignItems: 'center', justifyContent: 'center' }}>
+                            <Text style={{ fontSize: 16, fontWeight: '700', color: hecha ? c.blanco : c.tinta }}>{j + 1}</Text>
+                          </Pressable>
+                        ))}
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            )
+          )}
+
+          <View style={s.seccion}>
+            <T estilo={s.seccionTitulo} accessibilityRole="header">Últimas sesiones</T>
+            {e.historial.length === 0 ? (
+              <View style={s.vacioPunteado}><T estilo={[s.chico, s.suave]}>Aún no hay sesiones anteriores. Las que marques aparecerán aquí.</T></View>
+            ) : (
+              <View style={s.lista}>
+                {e.historial.slice(0, 10).map((h, i) => (
+                  <View key={h.id} style={[s.fila, i === 0 && s.sinBorde]}>
+                    <View style={{ flex: 1 }}>
+                      <T>{h.nombre}</T>
+                      <T estilo={[s.chico, s.suave]}>{fechaCorta(h.fecha)} · {ESTADO[h.estado]}</T>
+                    </View>
+                    <T estilo={s.fuerte}>{h.hechas}/{h.total}</T>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        </>
+      )}
+    </View>
+  );
+}

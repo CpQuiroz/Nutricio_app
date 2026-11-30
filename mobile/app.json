@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Nutrición y Entrenamiento",
+    "slug": "nutricion-entrenamiento",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#EFF1EE",
+    "ios": { "bundleIdentifier": "cl.estratotech.nutricion", "supportsTablet": false },
+    "android": { "package": "cl.estratotech.nutricion", "versionCode": 1, "edgeToEdgeEnabled": true }
+  }
+}
