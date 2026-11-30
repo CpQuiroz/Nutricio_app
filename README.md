@@ -1,2 +1,154 @@
-# Nutricio_app
-Aplicacion para nutricio y entrenamiento
+# Nutrición y Entrenamiento
+
+App personal para definir el cuerpo en 3 o 6 meses combinando alimentación
+diaria y rutinas de CrossFit, HYROX, artes marciales o fuerza. Web responsiva
+y app móvil (Expo) con la misma lógica y las mismas 5 pantallas del canvas de
+diseño: **Hoy, Mi objetivo, Entrenar, Comidas y Asistente**.
+
+> Producto independiente de Bitácora. Vive en `nutricion/` con su propio
+> `package.json` y no entra en los workspaces ni en `verificar.sh` de
+> Bitácora. Para moverlo a su propio repo:
+> `git subtree split --prefix nutricion -b nutricion-solo`.
+
+## Estructura
+
+| Carpeta | Qué es |
+|---|---|
+| `packages/core` | Lógica pura: cálculo nutricional, rutinas, motor de reglas del asistente, tokens de diseño. Con tests. |
+| `packages/datos` | Repositorio (Supabase o modo demo local), cliente del asistente y **controladores de pantalla** compartidos por web y móvil. Con tests. |
+| `api` | Express para Render: valida la sesión y responde al asistente. Con tests. |
+| `web` | Vite + React. Con tests. |
+| `mobile` | Expo SDK 57 / React Native 0.86. |
+| `supabase/migrations` | Esquema SQL con RLS por usuario. |
+| `docs/ARQUITECTURA.md` | Decisiones, secciones agregadas, costos. |
+
+## Requisitos
+
+- Node 22 o superior y npm 10.
+- Para móvil: Android Studio (emulador o teléfono por USB) o Xcode. Builds solo locales.
+
+## Probar en 2 minutos (modo demo, sin cuentas)
+
+```bash
+cd nutricion
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run dev:web
+```
+
+Abre http://localhost:5173. Sin variables de entorno la app usa **modo
+demo**: datos de ejemplo guardados en el navegador y asistente por reglas. Lo
+mismo en móvil:
+
+```bash
+npm run dev:mobile
+```
+
+## Configurar con Supabase (datos en la nube)
+
+1. Crea un proyecto **nuevo** en https://supabase.com (plan Free). No uses los proyectos de Bitácora.
+2. En *SQL Editor*, ejecuta en orden las tres migraciones de `supabase/migrations/`
+   (o con la CLI: `supabase link` y `supabase db push`). La segunda crea el
+   bucket privado `fotos-progreso` y la función `borrar_mi_cuenta()`.
+3. En *Authentication → Providers*, deja activo **Email**. Si quieres entrar
+   sin confirmar el correo mientras pruebas, desactiva *Confirm email*.
+4. En *Authentication → URL Configuration*, pon la URL de la web como *Site URL*
+   y agrégala en *Redirect URLs* (la usa "Olvidé mi contraseña").
+5. Copia *Project URL* y *anon public key* (*Project Settings → API*) a:
+   - `web/.env.local` (ver `web/.env.example`)
+   - `mobile/.env` (ver `mobile/.env.example`)
+   - `api/.env` (ver `api/.env.example`)
+
+La anon key es pública por diseño; la seguridad la da RLS (cada fila solo la
+ve su dueño). **Nunca** uses la `service_role` key en web, móvil ni en esta API.
+
+## API del asistente (Render)
+
+```bash
+npm run dev:api
+```
+
+Por defecto responde con el **motor de reglas** (gratis): 3 mejoras del día,
+reporte semanal, preguntas rápidas y respuestas por palabras clave. Las
+preguntas de salud (síntomas, lesiones, déficit extremo) se responden siempre
+con un aviso para consultar a un profesional y nunca se mandan a un LLM.
+
+Para preguntas abiertas con IA, `ASISTENTE_LLM=anthropic` + `ANTHROPIC_API_KEY`
+(como secreto en Render). **Tiene costo por uso**: ver `docs/ARQUITECTURA.md` §Costos.
+Si la web o la app no tienen `*_API_URL`, el asistente corre por reglas dentro
+del propio cliente.
+
+### Despliegue
+
+`render.yaml` define dos servicios:
+
+- `nutri-api`: Node, plan **Starter** (el único pago: mantiene la API siempre encendida).
+- `nutri-web`: sitio estático, **gratis**.
+
+En Render: *New → Blueprint*, elige el repo y como ruta del blueprint
+`nutricion/render.yaml`. Completa las variables marcadas `sync: false`.
+En `ORIGENES_PERMITIDOS` pon la URL de `nutri-web`.
+
+## Móvil
+
+```bash
+cd mobile && npx expo run:android
+```
+
+Build local (sin EAS). Antes de cada build sube `version` y
+`android.versionCode` en `mobile/app.json`.
+
+## Verificar
+
+```bash
+npm run verificar
+```
+
+Corre typecheck de todos los paquetes y los tests (core 79, datos 26, api 8,
+web 28). El flujo de GitHub Actions está en `ci/github-actions.yml`: cópialo a
+`.github/workflows/` del repositorio propio de la app. Para revisar que Metro compila la app móvil:
+
+```bash
+cd mobile && npx expo export --platform android
+```
+
+## Qué incluye
+
+- **Hoy**: marcador de calorías y entreno, macros, estado de la sesión, recuperación (sueño, pasos, energía) y 3 mejoras diarias.
+- **Mi objetivo**: datos, plazo, ritmo, deporte y días; plan calculado al instante; historial de peso. Subpantallas **Progreso** (medidas y fotos privadas) y **Cuenta** (exportar datos, borrar cuenta, cerrar sesión, privacidad).
+- **Entrenar**: semana, sesión del día por deporte, series, carga por ejercicio, **marcas personales** e historial.
+- **Comidas**: registro por momento con alimentos frecuentes, agua y proteína. Subpantalla **Plan de comidas** semanal ajustado a tu meta, con **lista de compras**.
+- **Asistente**: reporte semanal, mejoras, preguntas rápidas y abiertas; nunca da consejo médico. Subpantalla **Consejos** personalizados de alimentación, salud, descanso y estado físico.
+- **Cuestionario** (5 pasos): con tus datos, objetivo, deporte, nivel, equipamiento, lesiones, dieta, restricciones y hábitos recomienda uno de **6 planes de alimentación** (flexible, equilibrado, alto en proteína, bajo en carbohidratos, vegetariano, ayuno 16:8) y un **programa de entrenamiento** (7 plantillas), explicando por qué.
+- **Recetas**: 32 recetas con ingredientes, pasos y filtros por dieta y alérgenos; el plan semanal usa solo las compatibles.
+- **Calculadora de calorías**: 75 alimentos por 100 g, por gramos o porciones.
+- **Videos**: cada ejercicio abre la búsqueda de su técnica en YouTube (o un video elegido si se define `video` en la plantilla).
+- **Evolución**: gráficos de peso, cintura, calorías, proteína, entrenos por semana y sueño, con tabla equivalente.
+- Ingreso con correo, recuperar contraseña, web instalable (PWA), íconos y splash de la app móvil.
+
+Pasos para publicar y estado del despliegue: `docs/LANZAMIENTO.md`.
+
+### Prueba de humo contra producción
+
+Ejercita ingreso, todas las tablas, Storage privado, el asistente en Render y el
+borrado de cuenta, con el mismo código de la app. Usa una cuenta de prueba:
+
+```bash
+cd api && SUPABASE_URL=... SUPABASE_ANON_KEY=... API_URL=https://nutri-api-79n4.onrender.com E2E_CORREO=... E2E_CLAVE=... E2E_BORRAR_CUENTA=1 npm run humo
+```
+
+## Cálculo nutricional
+
+- **Tasa metabólica basal** (Mifflin-St Jeor): `10·peso + 6,25·altura − 5·edad + 5` (hombres) o `− 161` (mujeres).
+- **Gasto**: TMB × (1,2 + 0,075 × días de entreno por semana).
+- **Déficit** según ritmo: suave 300, moderado 450, agresivo 700 kcal; nunca más del 25 % del gasto.
+- **Mínimo seguro**: 1.500 kcal hombres, 1.200 mujeres. Si se activa (o se recorta el déficit) la app lo avisa y sugiere consultar a un profesional.
+- **Proteína** 2 g/kg, **grasas** 0,8 g/kg, **carbohidratos** el resto.
+- **Pérdida estimada**: déficit × 7 × semanas / 7.700.
+
+Detalle y casos en `packages/core/src/nutricion.ts` y sus tests.

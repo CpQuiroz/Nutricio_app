@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.expo/
+web-build/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+coverage/
+
+# Carpetas nativas generadas por `expo prebuild` (se regeneran desde app.json)
+mobile/android/
+mobile/ios/
