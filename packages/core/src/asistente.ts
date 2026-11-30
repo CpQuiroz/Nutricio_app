@@ -112,7 +112,7 @@ export function mejorasDelDia(r: ResumenSemana): Mejora[] {
   // Recuperación
   const sueno = r.hoySueno ?? r.suenoPromedio;
   if (sueno !== null && sueno < 7) {
-    c.push({ id: 'r-sueno', area: 'recuperacion', peso: 75, texto: `Dormiste ${formatearNumero(sueno, 1)} h. Apunta a 7 horas o más esta noche: la recuperación también es entrenamiento.` });
+    c.push({ id: 'r-sueno', area: 'recuperacion', peso: 75, texto: `${r.hoySueno !== null ? 'Dormiste' : 'Esta semana promedias'} ${formatearNumero(sueno, 1)} h de sueño. Apunta a 7 horas o más esta noche: la recuperación también es entrenamiento.` });
   }
   if (r.energiaPromedio !== null && r.energiaPromedio <= 2.5) {
     c.push({ id: 'r-energia', area: 'recuperacion', peso: 70, texto: 'Tu energía viene baja. Si hoy entrenas, baja un 10 % la carga y prioriza la técnica.' });
