@@ -21,7 +21,13 @@
         "foregroundImage": "./assets/icono-adaptativo.png",
         "backgroundColor": "#17191C"
       },
-      "allowBackup": false
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
     },
     "icon": "./assets/icono.png",
     "splash": {
@@ -37,7 +43,8 @@
         "expo-image-picker",
         {
           "photosPermission": "La app usa tus fotos solo para guardar tus fotos de progreso, que son privadas.",
-          "cameraPermission": "La app usa la cámara solo para tomar tus fotos de progreso, que son privadas."
+          "cameraPermission": "La app usa la cámara solo para tomar tus fotos de progreso, que son privadas.",
+          "microphonePermission": false
         }
       ],
       "expo-font",
