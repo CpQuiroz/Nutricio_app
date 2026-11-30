@@ -45,7 +45,7 @@ npm run dev:mobile
 ## Configurar con Supabase (datos en la nube)
 
 1. Crea un proyecto **nuevo** en https://supabase.com (plan Free). No uses los proyectos de Bitácora.
-2. En *SQL Editor*, ejecuta en orden las tres migraciones de `supabase/migrations/`
+2. En *SQL Editor*, ejecuta en orden las cuatro migraciones de `supabase/migrations/`
    (o con la CLI: `supabase link` y `supabase db push`). La segunda crea el
    bucket privado `fotos-progreso` y la función `borrar_mi_cuenta()`.
 3. En *Authentication → Providers*, deja activo **Email**. Si quieres entrar
