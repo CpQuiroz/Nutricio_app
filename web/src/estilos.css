@@ -35,7 +35,7 @@ h1, h2, h3, p { margin: 0; }
 .cifra { font-weight: 800; font-stretch: 62%; font-variant-numeric: tabular-nums; }
 .tarjeta { background: var(--c-superficie); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
 .lista { background: var(--c-superficie); border-radius: 14px; padding: 0 16px; }
-.fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 56px; border-top: 1px solid var(--c-separador); }
+.fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 56px; padding-block: 8px; border-top: 1px solid var(--c-separador); }
 .fila:first-child { border-top: none; }
 .fila-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .chico { font-size: 14px; line-height: 20px; }

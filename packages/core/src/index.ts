@@ -4,4 +4,7 @@ export * from './fechas';
 export * from './rutinas';
 export * from './asistente';
 export * from './alimentos';
+export * from './recetas';
+export * from './progreso';
 export * as tema from './tema';
+export * from './privacidad';

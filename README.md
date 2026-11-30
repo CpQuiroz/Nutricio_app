@@ -52,11 +52,14 @@ npm run dev:mobile
 ## Configurar con Supabase (datos en la nube)
 
 1. Crea un proyecto **nuevo** en https://supabase.com (plan Free). No uses los proyectos de Bitácora.
-2. En *SQL Editor*, ejecuta `supabase/migrations/20261130000000_esquema_inicial.sql`
-   (o con la CLI: `supabase link` y `supabase db push`).
+2. En *SQL Editor*, ejecuta en orden las dos migraciones de `supabase/migrations/`
+   (o con la CLI: `supabase link` y `supabase db push`). La segunda crea el
+   bucket privado `fotos-progreso` y la función `borrar_mi_cuenta()`.
 3. En *Authentication → Providers*, deja activo **Email**. Si quieres entrar
    sin confirmar el correo mientras pruebas, desactiva *Confirm email*.
-4. Copia *Project URL* y *anon public key* (*Project Settings → API*) a:
+4. En *Authentication → URL Configuration*, pon la URL de la web como *Site URL*
+   y agrégala en *Redirect URLs* (la usa "Olvidé mi contraseña").
+5. Copia *Project URL* y *anon public key* (*Project Settings → API*) a:
    - `web/.env.local` (ver `web/.env.example`)
    - `mobile/.env` (ver `mobile/.env.example`)
    - `api/.env` (ver `api/.env.example`)
@@ -106,12 +109,24 @@ Build local (sin EAS). Antes de cada build sube `version` y
 npm run verificar
 ```
 
-Corre typecheck de todos los paquetes y los tests (core 35, datos 11, api 8,
-web 13). Para revisar que Metro compila la app móvil:
+Corre typecheck de todos los paquetes y los tests (core 48, datos 18, api 8,
+web 19). El mismo chequeo corre en GitHub Actions (`.github/workflows/nutricion.yml`)
+cuando cambia `nutricion/`. Para revisar que Metro compila la app móvil:
 
 ```bash
 cd mobile && npx expo export --platform android
 ```
+
+## Qué incluye
+
+- **Hoy**: marcador de calorías y entreno, macros, estado de la sesión, recuperación (sueño, pasos, energía) y 3 mejoras diarias.
+- **Mi objetivo**: datos, plazo, ritmo, deporte y días; plan calculado al instante; historial de peso. Subpantallas **Progreso** (medidas y fotos privadas) y **Cuenta** (exportar datos, borrar cuenta, cerrar sesión, privacidad).
+- **Entrenar**: semana, sesión del día por deporte, series, carga por ejercicio, **marcas personales** e historial.
+- **Comidas**: registro por momento con alimentos frecuentes, agua y proteína. Subpantalla **Plan de comidas** semanal ajustado a tu meta, con **lista de compras**.
+- **Asistente**: reporte semanal, mejoras, preguntas rápidas y abiertas; nunca da consejo médico.
+- Ingreso con correo, recuperar contraseña, web instalable (PWA), íconos y splash de la app móvil.
+
+Pasos para publicar: `docs/LANZAMIENTO.md`.
 
 ## Cálculo nutricional
 

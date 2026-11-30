@@ -13,7 +13,7 @@ function traducir(mensaje: string): string {
 }
 
 export function Ingresar({ supabase }: { supabase: SupabaseClient }) {
-  const [modo, setModo] = useState<'ingresar' | 'crear'>('ingresar');
+  const [modo, setModo] = useState<'ingresar' | 'crear' | 'recuperar'>('ingresar');
   const [correo, setCorreo] = useState('');
   const [clave, setClave] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -25,6 +25,13 @@ export function Ingresar({ supabase }: { supabase: SupabaseClient }) {
     setError(null);
     setAviso(null);
     if (!/^\S+@\S+\.\S+$/.test(correo)) return setError('Escribe un correo válido, por ejemplo nombre@correo.com.');
+    if (modo === 'recuperar') {
+      setOcupado(true);
+      const r = await supabase.auth.resetPasswordForEmail(correo, { redirectTo: window.location.origin });
+      setOcupado(false);
+      if (r.error) return setError(traducir(r.error.message));
+      return setAviso('Si el correo tiene cuenta, te llegará un enlace para elegir una contraseña nueva.');
+    }
     if (clave.length < 8) return setError('La contraseña debe tener al menos 8 caracteres.');
     setOcupado(true);
     const r = modo === 'ingresar'
@@ -38,26 +45,32 @@ export function Ingresar({ supabase }: { supabase: SupabaseClient }) {
   return (
     <main className="contenido" style={{ paddingBottom: 40 }}>
       <div className="pantalla">
-        <Cabecera meta="Alimentación y entrenamiento en un solo lugar" titulo={modo === 'ingresar' ? 'Ingresar' : 'Crear cuenta'} />
+        <Cabecera meta="Alimentación y entrenamiento en un solo lugar" titulo={modo === 'ingresar' ? 'Ingresar' : modo === 'crear' ? 'Crear cuenta' : 'Recuperar contraseña'} />
         <form className="tarjeta formulario" onSubmit={enviar} noValidate>
           <div className="campo">
             <label htmlFor="correo">Correo</label>
             <input id="correo" type="email" autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} />
           </div>
-          <div className="campo">
+          {modo !== 'recuperar' && <div className="campo">
             <label htmlFor="clave">Contraseña</label>
             <input id="clave" type="password" autoComplete={modo === 'ingresar' ? 'current-password' : 'new-password'} value={clave} onChange={(e) => setClave(e.target.value)} aria-describedby="clave-ayuda" />
             <span id="clave-ayuda" className="meta">Mínimo 8 caracteres.</span>
-          </div>
+          </div>}
           {error && <p role="alert" className="chico" style={{ color: 'var(--c-error)' }}>{error}</p>}
           {aviso && <p role="status" className="ok-texto">{aviso}</p>}
           <button type="submit" className="btn btn-tinta btn-ancho" disabled={ocupado}>
-            {ocupado ? 'Un momento…' : modo === 'ingresar' ? 'Ingresar' : 'Crear cuenta'}
+            {ocupado ? 'Un momento…' : modo === 'ingresar' ? 'Ingresar' : modo === 'crear' ? 'Crear cuenta' : 'Enviar enlace'}
           </button>
         </form>
-        <button type="button" className="enlace" style={{ background: 'none', border: 'none', padding: 0 }} onClick={() => setModo(modo === 'ingresar' ? 'crear' : 'ingresar')}>
+        <button type="button" className="enlace" style={{ background: 'none', border: 'none', padding: 0 }} onClick={() => { setError(null); setAviso(null); setModo(modo === 'ingresar' ? 'crear' : 'ingresar'); }}>
           {modo === 'ingresar' ? '¿No tienes cuenta? Crea una' : '¿Ya tienes cuenta? Ingresa'}
         </button>
+        {modo === 'ingresar' && (
+          <button type="button" className="enlace" style={{ background: 'none', border: 'none', padding: 0 }} onClick={() => { setError(null); setAviso(null); setModo('recuperar'); }}>
+            Olvidé mi contraseña
+          </button>
+        )}
+        <a href="#/privacidad" className="enlace">Política de privacidad</a>
       </div>
     </main>
   );

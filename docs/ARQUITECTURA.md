@@ -46,9 +46,14 @@ permitido es Render, solo para mantener encendido el backend.
 
 Ninguna agrega pestañas: la navegación de 5 pestañas del canvas se mantiene.
 
-**No agregadas todavía**: medidas y fotos (requieren Storage y una decisión
-de privacidad), plan de comidas semanal y lista de compras, marcas personales
-(PR). Ver pendientes.
+Segunda tanda (también sin pestañas nuevas, como subpantallas):
+
+| Sección | Dónde | Motivo |
+|---|---|---|
+| **Medidas y fotos** | Mi objetivo → Progreso | La cintura cambia antes que el peso. Fotos en bucket **privado** de Supabase Storage, carpeta por usuario, URLs firmadas de 1 h. |
+| **Plan de comidas + lista de compras** | Comidas → Plan | Plan de 7 días armado con recetas base y porciones de ¾ a 2 para acercarse a la meta de kcal y proteína; la lista suma ingredientes de la semana. |
+| **Marcas personales** | Entrenar | Carga por ejercicio; marca = mejor carga con al menos una serie hecha. |
+| **Cuenta** | Mi objetivo → Cuenta | Exportar datos (derecho de acceso) y borrar la cuenta desde la app (exigido por App Store y Google Play). El borrado usa `borrar_mi_cuenta()` (security definer), sin `service_role`. |
 
 ## Sistema de diseño
 
@@ -61,9 +66,9 @@ Contrastes medidos con la fórmula WCAG 2.1:
 | `nutricion` `#1A6E45` | acento de nutrición | 6,3:1 (5,3:1 sobre su tinte) |
 | `tintaSuave` `#5E636B` | texto secundario | ≥ 4,8:1 en todos los fondos |
 
-Tipografía: Archivo (variable, eje de ancho) en web; en móvil, fuente del
-sistema con los mismos pesos y tamaños (pendiente: cargar Archivo con
-expo-font). Todos los controles miden ≥ 44 px (verificado a 390 px en web).
+Tipografía: Archivo (variable, eje de ancho) en web; en móvil, Archivo Narrow
+(títulos y cifras grandes, cargada con expo-font) y la fuente del sistema para
+el texto corrido. Todos los controles miden ≥ 44 px (verificado a 390 px en web).
 
 ## Costos esperados (< 10 clientes)
 
@@ -71,7 +76,7 @@ expo-font). Todos los controles miden ≥ 44 px (verificado a 390 px en web).
 |---|---|---|
 | Render — API | Starter (siempre encendida) | **~US$7/mes** (único pago; confirma en render.com/pricing) |
 | Render — web estática | Free | US$0 |
-| Supabase | Free (500 MB DB, 50.000 usuarios activos/mes) | US$0 |
+| Supabase | Free (500 MB DB, 1 GB de archivos, 50.000 usuarios activos/mes) | US$0 |
 | Expo — builds locales | — | US$0 |
 | Asistente por reglas | — | US$0 |
 | **Total** | | **~US$7/mes** |

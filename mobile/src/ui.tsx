@@ -1,31 +1,36 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { AccessibilityInfo, ActivityIndicator, findNodeHandle, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import { Minus, Plus, X } from 'lucide-react-native';
+import { ChevronLeft, Minus, Plus, X } from 'lucide-react-native';
 import { tema } from '@nutri/core';
 
 // Componentes nativos equivalentes a los de la web, con los mismos tokens.
 const c = tema.color;
 export { c as color };
 
-export type Ruta = 'hoy' | 'objetivo' | 'entrenar' | 'comidas' | 'asistente';
+/** Archivo Narrow: títulos y cifras grandes, como el ancho condensado de la web. */
+export const CONDENSADA = 'ArchivoNarrow_700Bold';
+
+export type Pestana = 'hoy' | 'objetivo' | 'entrenar' | 'comidas' | 'asistente';
+export type Ruta = Pestana | 'progreso' | 'plan' | 'cuenta' | 'privacidad';
+export const PADRE: Record<Ruta, Pestana> = { hoy: 'hoy', objetivo: 'objetivo', entrenar: 'entrenar', comidas: 'comidas', asistente: 'asistente', progreso: 'objetivo', cuenta: 'objetivo', privacidad: 'objetivo', plan: 'comidas' };
 export const NavCtx = createContext<(r: Ruta) => void>(() => {});
 export const useIr = () => useContext(NavCtx);
 
 export const s = StyleSheet.create({
   pantalla: { gap: 24, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 32 },
   meta: { fontSize: 14, lineHeight: 20, color: c.tintaSuave },
-  titulo: { fontSize: 32, lineHeight: 36, fontWeight: '800', color: c.tinta, letterSpacing: -0.5 },
+  titulo: { fontSize: 34, lineHeight: 38, fontFamily: CONDENSADA, color: c.tinta },
   seccion: { gap: 8 },
   seccionCab: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
-  seccionTitulo: { fontSize: 20, lineHeight: 24, fontWeight: '700', color: c.tinta },
-  subtitulo: { fontSize: 24, lineHeight: 28, fontWeight: '800', color: c.tinta },
+  seccionTitulo: { fontSize: 21, lineHeight: 26, fontFamily: CONDENSADA, color: c.tinta },
+  subtitulo: { fontSize: 25, lineHeight: 30, fontFamily: CONDENSADA, color: c.tinta },
   texto: { fontSize: 16, lineHeight: 24, color: c.tinta },
   chico: { fontSize: 14, lineHeight: 20, color: c.tinta },
   suave: { color: c.tintaSuave },
   fuerte: { fontWeight: '700' },
   tarjeta: { backgroundColor: c.superficie, borderRadius: 14, padding: 16, gap: 12 },
   lista: { backgroundColor: c.superficie, borderRadius: 14, paddingHorizontal: 16 },
-  fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: 56, borderTopWidth: 1, borderTopColor: c.separador },
+  fila: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: 56, paddingVertical: 8, borderTopWidth: 1, borderTopColor: c.separador },
   sinBorde: { borderTopWidth: 0 },
   vacioPunteado: { minHeight: 48, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.lineaPunteada, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 16 },
   esqueleto: { height: 16, borderRadius: 8, backgroundColor: c.esqueleto },
@@ -216,6 +221,20 @@ export function Confirmar({ pregunta, alCancelar, alConfirmar }: { pregunta: str
         <Boton texto="Cancelar" chico variante="neutro" alPresionar={alCancelar} />
         <Boton texto="Quitar" chico variante="peligro" alPresionar={alConfirmar} />
       </View>
+    </View>
+  );
+}
+
+/** Cabecera de subpantalla con botón de vuelta a su pestaña. */
+export function SubCabecera({ volver, nombreVolver, titulo, meta }: { volver: Ruta; nombreVolver: string; titulo: string; meta?: string }) {
+  const ir = useIr();
+  return (
+    <View style={{ gap: 4 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Volver a ${nombreVolver}`} onPress={() => ir(volver)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginLeft: -6 }}>
+        <ChevronLeft size={20} color={c.tinta} />
+        <Text style={{ fontSize: 14, fontWeight: '700', color: c.tinta }}>{nombreVolver}</Text>
+      </Pressable>
+      <Cabecera titulo={titulo} meta={meta} />
     </View>
   );
 }

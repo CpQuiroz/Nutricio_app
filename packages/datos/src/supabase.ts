@@ -1,6 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Comida, EstadoSesion, Momento, Perfil, Recuperacion, RegistroPeso, SemanaBool, Sesion } from '@nutri/core';
-import { ErrorDatos, type Repositorio } from './repositorio';
+import type { Comida, EstadoSesion, Medida, Momento, Perfil, PlanSemanal, Recuperacion, RegistroPeso, SemanaBool, Sesion } from '@nutri/core';
+import { ErrorDatos, nuevoId, type Repositorio } from './repositorio';
+
+const BUCKET = 'fotos-progreso';
+const URL_FIRMADA_SEG = 3600;
 
 // Repositorio sobre Supabase. Cada tabla tiene RLS `user_id = auth.uid()`:
 // el cliente nunca ve datos de otra persona aunque olvide un filtro. Igual
@@ -19,10 +22,13 @@ function aComida(f: Fila): Comida {
   };
 }
 function aSesion(f: Fila): Sesion {
-  return { id: String(f.id), fecha: String(f.fecha), estado: f.estado as EstadoSesion, plantillaId: String(f.plantilla_id), series: (f.series as boolean[][]) ?? [] };
+  return { id: String(f.id), fecha: String(f.fecha), estado: f.estado as EstadoSesion, plantillaId: String(f.plantilla_id), series: (f.series as boolean[][]) ?? [], cargas: (f.cargas as (number | null)[]) ?? [] };
 }
 function aPeso(f: Fila): RegistroPeso {
   return { id: String(f.id), fecha: String(f.fecha), pesoKg: num(f.peso_kg) };
+}
+function aMedida(f: Fila): Medida {
+  return { id: String(f.id), fecha: String(f.fecha), cinturaCm: numONull(f.cintura_cm), caderaCm: numONull(f.cadera_cm), pechoCm: numONull(f.pecho_cm), brazoCm: numONull(f.brazo_cm), musloCm: numONull(f.muslo_cm) };
 }
 function aRecuperacion(f: Fila): Recuperacion {
   return { fecha: String(f.fecha), suenoH: numONull(f.sueno_h), pasos: numONull(f.pasos), energia: numONull(f.energia) };
@@ -113,7 +119,7 @@ export function crearRepositorioSupabase(sb: SupabaseClient): Repositorio {
       const f = check(
         await sb
           .from('sesiones')
-          .upsert({ user_id: await uid(), fecha: s.fecha, estado: s.estado, plantilla_id: s.plantillaId, series: s.series }, { onConflict: 'user_id,fecha' })
+          .upsert({ user_id: await uid(), fecha: s.fecha, estado: s.estado, plantilla_id: s.plantillaId, series: s.series, cargas: s.cargas ?? [] }, { onConflict: 'user_id,fecha' })
           .select()
           .single(),
         'guardar el entreno',
@@ -138,6 +144,79 @@ export function crearRepositorioSupabase(sb: SupabaseClient): Repositorio {
     },
     async guardarMejorasHechas(fecha, hechas) {
       check(await sb.from('mejoras_dia').upsert({ user_id: await uid(), fecha, hechas }, { onConflict: 'user_id,fecha' }), 'guardar tus mejoras');
+    },
+
+    async listarAgua(desde, hasta) {
+      const r = check(await sb.from('agua').select('*').gte('fecha', desde).lte('fecha', hasta), 'cargar el agua') as Fila[];
+      return r.map((f) => ({ fecha: String(f.fecha), vasos: num(f.vasos) }));
+    },
+
+    async listarMedidas() {
+      const r = check(await sb.from('medidas').select('*').order('fecha'), 'cargar tus medidas') as Fila[];
+      return r.map(aMedida);
+    },
+    async guardarMedida(fecha, v) {
+      const f = check(
+        await sb
+          .from('medidas')
+          .upsert({ user_id: await uid(), fecha, cintura_cm: v.cinturaCm, cadera_cm: v.caderaCm, pecho_cm: v.pechoCm, brazo_cm: v.brazoCm, muslo_cm: v.musloCm }, { onConflict: 'user_id,fecha' })
+          .select()
+          .single(),
+        'guardar tus medidas',
+      ) as Fila;
+      return aMedida(f);
+    },
+    async borrarMedida(id) {
+      check(await sb.from('medidas').delete().eq('id', id), 'borrar la medición');
+    },
+
+    async listarFotos() {
+      const filas = check(await sb.from('fotos_progreso').select('*').order('fecha', { ascending: false }), 'cargar tus fotos') as Fila[];
+      if (!filas.length) return [];
+      const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(filas.map((f) => String(f.ruta)), URL_FIRMADA_SEG);
+      if (error) throw new ErrorDatos('No pudimos cargar tus fotos. Revisa tu conexión e inténtalo de nuevo.', error);
+      return filas.map((f, i) => ({ id: String(f.id), fecha: String(f.fecha), url: data?.[i]?.signedUrl ?? '' }));
+    },
+    async subirFoto(fecha, archivo) {
+      const id = nuevoId();
+      const ext = archivo.tipo === 'image/png' ? 'png' : archivo.tipo === 'image/webp' ? 'webp' : 'jpg';
+      const ruta = `${await uid()}/${id}.${ext}`;
+      const sub = await sb.storage.from(BUCKET).upload(ruta, archivo.datos, { contentType: archivo.tipo, upsert: false });
+      if (sub.error) throw new ErrorDatos('No pudimos subir la foto. Usa una imagen JPG o PNG de menos de 5 MB.', sub.error);
+      check(await sb.from('fotos_progreso').insert({ id, user_id: await uid(), fecha, ruta }), 'guardar la foto');
+      const { data } = await sb.storage.from(BUCKET).createSignedUrl(ruta, URL_FIRMADA_SEG);
+      return { id, fecha, url: data?.signedUrl ?? archivo.vistaPrevia };
+    },
+    async borrarFoto(id) {
+      const f = check(await sb.from('fotos_progreso').select('ruta').eq('id', id).maybeSingle(), 'borrar la foto') as Fila | null;
+      if (f) {
+        const r = await sb.storage.from(BUCKET).remove([String(f.ruta)]);
+        if (r.error) throw new ErrorDatos('No pudimos borrar la foto. Inténtalo de nuevo.', r.error);
+      }
+      check(await sb.from('fotos_progreso').delete().eq('id', id), 'borrar la foto');
+    },
+
+    async obtenerPlan(semana) {
+      const f = check(await sb.from('plan_comidas').select('*').eq('semana', semana).maybeSingle(), 'cargar tu plan de comidas') as Fila | null;
+      return f ? { plan: f.plan as PlanSemanal, comprados: (f.comprados as string[]) ?? [] } : null;
+    },
+    async guardarPlan(semana, p) {
+      check(
+        await sb.from('plan_comidas').upsert({ user_id: await uid(), semana, plan: p.plan, comprados: p.comprados, actualizado_en: new Date().toISOString() }, { onConflict: 'user_id,semana' }),
+        'guardar tu plan de comidas',
+      );
+    },
+
+    async borrarCuenta() {
+      // Primero las fotos (Storage no cae en cascada), luego el usuario.
+      const id = await uid();
+      const { data: archivos } = await sb.storage.from(BUCKET).list(id, { limit: 1000 });
+      if (archivos?.length) {
+        const r = await sb.storage.from(BUCKET).remove(archivos.map((a) => `${id}/${a.name}`));
+        if (r.error) throw new ErrorDatos('No pudimos borrar tus fotos. Inténtalo de nuevo; tu cuenta sigue activa.', r.error);
+      }
+      check(await sb.rpc('borrar_mi_cuenta'), 'borrar tu cuenta');
+      await sb.auth.signOut();
     },
 
     async listarMensajes(limite) {

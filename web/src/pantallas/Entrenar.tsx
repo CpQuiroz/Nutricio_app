@@ -1,5 +1,6 @@
-import { ChevronDown } from 'lucide-react';
-import { fechaCorta, type EstadoSesion } from '@nutri/core';
+import { useState } from 'react';
+import { ChevronDown, Trophy } from 'lucide-react';
+import { fechaCorta, formatearNumero, type EstadoSesion } from '@nutri/core';
 import { useEntrenar } from '@nutri/datos';
 import { AvisoAccion, Barra, Cabecera, Cargando, ErrorCarga, SinPerfil } from '../componentes/comunes';
 
@@ -73,6 +74,12 @@ export function Entrenar() {
                         </span>
                       </button>
                       {abierto && <p className="tecnica">{ej.tecnica}</p>}
+                      <CampoCarga
+                        ejercicio={ej.nombre}
+                        valor={e.cargas[i] ?? null}
+                        nuevaMarca={e.nuevaMarca[i] ?? false}
+                        alGuardar={(kg) => e.cambiarCarga(i, kg)}
+                      />
                       <div role="group" aria-label={`Series de ${ej.nombre}`} className="series">
                         {fila.map((hecha, j) => (
                           <button key={j} type="button" className="serie" aria-pressed={hecha} aria-label={`Serie ${j + 1} de ${ej.nombre}`} onClick={() => e.alternarSerie(i, j)}>
@@ -86,6 +93,25 @@ export function Entrenar() {
               </section>
             )
           )}
+
+          <section className="seccion">
+            <h2 className="seccion-titulo">Marcas personales</h2>
+            {e.marcas.length === 0 ? (
+              <p className="vacio-punteado">Anota la carga que usas en cada ejercicio y aquí verás tu mejor marca.</p>
+            ) : (
+              <div className="lista">
+                {e.marcas.map((m) => (
+                  <div key={m.ejercicio} className="fila">
+                    <span className="fila-texto">
+                      <span>{m.ejercicio}</span>
+                      <span className="chico suave">{fechaCorta(m.fecha)}</span>
+                    </span>
+                    <span className="fuerte">{formatearNumero(m.cargaKg, m.cargaKg % 1 ? 1 : 0)} kg</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
 
           <section className="seccion">
             <h2 className="seccion-titulo">Últimas sesiones</h2>
@@ -107,6 +133,34 @@ export function Entrenar() {
           </section>
         </>
       )}
+    </div>
+  );
+}
+
+function CampoCarga({ ejercicio, valor, nuevaMarca, alGuardar }: { ejercicio: string; valor: number | null; nuevaMarca: boolean; alGuardar: (kg: number | null) => void }) {
+  const [texto, setTexto] = useState(valor === null ? '' : String(valor).replace('.', ','));
+  const [error, setError] = useState<string | null>(null);
+  const id = `carga-${ejercicio.replace(/\W+/g, '-')}`;
+  const guardar = () => {
+    const t = texto.trim();
+    if (!t) {
+      setError(null);
+      if (valor !== null) alGuardar(null);
+      return;
+    }
+    const n = Number(t.replace(',', '.'));
+    if (!Number.isFinite(n) || n < 0 || n > 500) return setError('Usa un número entre 0 y 500.');
+    setError(null);
+    if (n !== valor) alGuardar(Math.round(n * 10) / 10);
+  };
+  return (
+    <div className="campo" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+      <label htmlFor={id} style={{ fontWeight: 400 }}>Carga usada</label>
+      <input id={id} inputMode="decimal" placeholder="kg" value={texto} onChange={(ev) => { setTexto(ev.target.value); if (error) setError(null); }} onBlur={guardar}
+        aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} style={{ width: 96, minHeight: 44 }} />
+      <span className="chico suave">kg</span>
+      {nuevaMarca && <span role="status" className="exito-entreno" style={{ padding: '4px 10px', display: 'inline-flex', gap: 4, alignItems: 'center' }}><Trophy size={14} aria-hidden />Nueva marca</span>}
+      {error && <span id={`${id}-e`} className="error" style={{ flexBasis: '100%' }}>{error}</span>}
     </div>
   );
 }

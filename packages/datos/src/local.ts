@@ -1,5 +1,5 @@
-import { sumarDias, type Agua, type Comida, type Mensaje, type Perfil, type Recuperacion, type RegistroPeso, type Sesion } from '@nutri/core';
-import { nuevoId, type Repositorio } from './repositorio';
+import { sumarDias, type Agua, type Comida, type Medida, type Mensaje, type Perfil, type Recuperacion, type RegistroPeso, type Sesion } from '@nutri/core';
+import { nuevoId, type FotoProgreso, type PlanGuardado, type Repositorio } from './repositorio';
 
 // Repositorio local ("modo demo"): guarda todo en un JSON dentro de
 // localStorage (web) o AsyncStorage (móvil). Sirve para probar la app sin
@@ -19,10 +19,13 @@ interface Db {
   recuperacion: Recuperacion[];
   mejoras: Record<string, boolean[]>;
   mensajes: Mensaje[];
+  medidas: Medida[];
+  fotos: FotoProgreso[];
+  planes: Record<string, PlanGuardado>;
 }
 
 const CLAVE = 'nutri:v1';
-const vacia = (): Db => ({ perfil: null, pesos: [], comidas: [], agua: [], sesiones: [], recuperacion: [], mejoras: {}, mensajes: [] });
+const vacia = (): Db => ({ perfil: null, pesos: [], comidas: [], agua: [], sesiones: [], recuperacion: [], mejoras: {}, mensajes: [], medidas: [], fotos: [], planes: {} });
 
 export function almacenEnMemoria(): Almacen {
   const m = new Map<string, string>();
@@ -66,7 +69,17 @@ export function semillaDemo(hoy: string): Db {
     pasos: [6200, 8400, 5100, 9000, 7300, 6800][i] ?? 7000,
     energia: [3, 4, 3, 4, 3, 4][i] ?? 3,
   }));
-  return { ...vacia(), perfil, pesos, comidas, agua: [{ fecha: hoy, vasos: 4 }], recuperacion };
+  const medidas: Medida[] = [
+    { id: nuevoId(), fecha: sumarDias(hoy, -28), cinturaCm: 88, caderaCm: 99, pechoCm: 101, brazoCm: 35.5, musloCm: 58 },
+    { id: nuevoId(), fecha: sumarDias(hoy, -14), cinturaCm: 86.5, caderaCm: 98, pechoCm: 100.5, brazoCm: 35.5, musloCm: 57.5 },
+    { id: nuevoId(), fecha: sumarDias(hoy, -1), cinturaCm: 85, caderaCm: 97.5, pechoCm: 100, brazoCm: 36, musloCm: 57 },
+  ];
+  const sesiones: Sesion[] = [-7, -5, -4, -2].map((d) => ({
+    id: nuevoId(), fecha: sumarDias(hoy, d), estado: 'hecha', plantillaId: d % 2 ? 'hyrox-carrera-estaciones' : 'hyrox-fuerza-intervalos',
+    series: d % 2 ? [[true, true, true, true], [true, true, true], [true, true, true], [true, true, true]] : [[true, true, true, true], [true, true, true], [true, true, true, true], [true, true, true], [true, true, true]],
+    cargas: d % 2 ? [null, null, 24, 20] : [d === -2 ? 80 : 77.5, 60, 90, null, 9],
+  }));
+  return { ...vacia(), perfil, pesos, comidas, agua: [{ fecha: hoy, vasos: 4 }], recuperacion, medidas, sesiones };
 }
 
 export function crearRepositorioLocal(almacen: Almacen, opciones: { semilla?: Db } = {}): Repositorio {
@@ -131,6 +144,34 @@ export function crearRepositorioLocal(almacen: Almacen, opciones: { semilla?: Db
 
     obtenerMejorasHechas: async (fecha) => (await cargar()).mejoras[fecha] ?? [false, false, false],
     guardarMejorasHechas: (fecha, hechas) => mutar((db) => void (db.mejoras[fecha] = hechas)),
+
+    listarAgua: async (desde, hasta) => (await cargar()).agua.filter((a) => entre(a.fecha, desde, hasta)),
+
+    listarMedidas: async () => [...(await cargar()).medidas].sort((a, b) => a.fecha.localeCompare(b.fecha)),
+    guardarMedida: (fecha, v) =>
+      mutar((db) => {
+        const existente = db.medidas.find((m) => m.fecha === fecha);
+        const m: Medida = { id: existente?.id ?? nuevoId(), fecha, ...v };
+        db.medidas = [...db.medidas.filter((x) => x.fecha !== fecha), m];
+        return m;
+      }),
+    borrarMedida: (id) => mutar((db) => void (db.medidas = db.medidas.filter((m) => m.id !== id))),
+
+    listarFotos: async () => [...(await cargar()).fotos].sort((a, b) => b.fecha.localeCompare(a.fecha)),
+    subirFoto: (fecha, archivo) =>
+      mutar((db) => {
+        const f = { id: nuevoId(), fecha, url: archivo.vistaPrevia };
+        db.fotos.push(f);
+        return f;
+      }),
+    borrarFoto: (id) => mutar((db) => void (db.fotos = db.fotos.filter((f) => f.id !== id))),
+
+    obtenerPlan: async (semana) => (await cargar()).planes[semana] ?? null,
+    guardarPlan: (semana, p) => mutar((db) => void (db.planes[semana] = p)),
+
+    borrarCuenta: async () => {
+      await guardar(vacia());
+    },
 
     listarMensajes: async (limite) => (await cargar()).mensajes.slice(-limite),
     agregarMensaje: (m) =>

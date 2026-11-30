@@ -53,6 +53,8 @@ export function Comidas() {
             </div>
           </section>
 
+          <a href="#/plan" className="btn btn-borde-nutricion btn-ancho">Plan de la semana y lista de compras</a>
+
           {c.diaVacio && (
             <p className="banner-nutricion">Aún no registras comidas hoy. Empieza por lo último que comiste: con una sola comida el asistente ya puede darte ideas.</p>
           )}

@@ -1,8 +1,12 @@
 import { Dumbbell, MessageCircle, Sun, Target, Utensils, type LucideIcon } from 'lucide-react';
 
-export type Ruta = 'hoy' | 'objetivo' | 'entrenar' | 'comidas' | 'asistente';
+export type Pestana = 'hoy' | 'objetivo' | 'entrenar' | 'comidas' | 'asistente';
+/** Subpantallas: no tienen pestaña propia; marcan la de su sección. */
+export type Ruta = Pestana | 'progreso' | 'plan' | 'cuenta' | 'privacidad';
 
-export const RUTAS: { id: Ruta; nombre: string; icono: LucideIcon }[] = [
+export const PADRE: Record<Ruta, Pestana> = { hoy: 'hoy', objetivo: 'objetivo', entrenar: 'entrenar', comidas: 'comidas', asistente: 'asistente', progreso: 'objetivo', cuenta: 'objetivo', privacidad: 'objetivo', plan: 'comidas' };
+
+export const RUTAS: { id: Pestana; nombre: string; icono: LucideIcon }[] = [
   { id: 'hoy', nombre: 'Hoy', icono: Sun },
   { id: 'objetivo', nombre: 'Objetivo', icono: Target },
   { id: 'entrenar', nombre: 'Entrenar', icono: Dumbbell },
@@ -10,7 +14,7 @@ export const RUTAS: { id: Ruta; nombre: string; icono: LucideIcon }[] = [
   { id: 'asistente', nombre: 'Asistente', icono: MessageCircle },
 ];
 
-export function Nav({ actual }: { actual: Ruta }) {
+export function Nav({ actual }: { actual: Pestana }) {
   return (
     <nav aria-label="Principal" className="nav">
       {RUTAS.map(({ id, nombre, icono: Icono }) => {

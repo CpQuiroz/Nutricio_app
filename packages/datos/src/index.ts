@@ -5,3 +5,4 @@ export * from './asistente';
 export * from './contexto';
 export * from './react';
 export * from './pantallas';
+export * from './pantallas-extra';

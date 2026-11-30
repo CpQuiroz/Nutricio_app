@@ -19,7 +19,7 @@ const METRICAS: { k: CampoNum; nombre: string; unidad: string; paso: number }[] 
   { k: 'edad', nombre: 'Edad', unidad: 'años', paso: 1 },
 ];
 
-export function Objetivo({ alCerrarSesion }: { alCerrarSesion?: () => void }) {
+export function Objetivo() {
   const { modo } = useApp();
   const o = useObjetivo();
   const [borrando, setBorrando] = useState<string | null>(null);
@@ -156,14 +156,13 @@ export function Objetivo({ alCerrarSesion }: { alCerrarSesion?: () => void }) {
         <p className="meta">Cada vez que guardas un peso distinto, queda registrado con la fecha de hoy.</p>
       </section>
 
+      <a href="#/progreso" className="btn btn-ancho">Ver medidas y fotos de progreso</a>
+
       <section className="seccion">
         <h2 className="seccion-titulo">Cuenta</h2>
         <div className="tarjeta">
-          {modo === 'demo' ? (
-            <p className="chico">Modo demo: tus datos quedan solo en este navegador. Configura Supabase para guardarlos en tu cuenta (ver README).</p>
-          ) : (
-            <button type="button" className="btn" onClick={alCerrarSesion}>Cerrar sesión</button>
-          )}
+          {modo === 'demo' && <p className="chico">Modo demo: tus datos quedan solo en este navegador. Configura Supabase para guardarlos en tu cuenta (ver README).</p>}
+          <a href="#/cuenta" className="btn">Cuenta y datos</a>
           <p className="chico suave">Esta app no reemplaza a un profesional de la salud. Ante dudas médicas, consulta a tu médico o nutricionista.</p>
         </div>
       </section>

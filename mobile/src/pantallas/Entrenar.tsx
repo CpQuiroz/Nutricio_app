@@ -1,8 +1,9 @@
-import { Pressable, Text, View } from 'react-native';
-import { ChevronDown } from 'lucide-react-native';
-import { fechaCorta, type EstadoSesion } from '@nutri/core';
+import { useState } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { ChevronDown, Trophy } from 'lucide-react-native';
+import { fechaCorta, formatearNumero, type EstadoSesion } from '@nutri/core';
 import { useEntrenar } from '@nutri/datos';
-import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, ErrorCarga, s, SinPerfil, T } from '../ui';
+import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, CONDENSADA, ErrorCarga, s, SinPerfil, T } from '../ui';
 
 const ESTADO: Record<EstadoSesion, string> = { hecha: 'Hecha', pendiente: 'Sin terminar', descanso: 'Descanso' };
 
@@ -34,7 +35,7 @@ export function Entrenar() {
                   style={{ flex: 1, minHeight: 56, borderRadius: 10, borderWidth: d.esHoy ? 2 : 1, borderColor: d.esHoy ? c.tinta : d.planificado ? c.entreno : c.linea, backgroundColor: d.planificado ? c.entrenoTinte : c.superficie, alignItems: 'center', justifyContent: 'center', gap: 2 }}
                 >
                   <Text style={{ fontSize: 12, color: d.planificado ? c.entreno : c.tinta }}>{d.inicial}</Text>
-                  <Text style={{ fontSize: 20, fontWeight: '800', color: d.planificado ? c.entreno : c.tinta }}>{d.dia}</Text>
+                  <Text style={{ fontSize: 20, fontFamily: CONDENSADA, color: d.planificado ? c.entreno : c.tinta }}>{d.dia}</Text>
                   {d.hecho && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.entreno }} />}
                 </Pressable>
               ))}
@@ -53,7 +54,7 @@ export function Entrenar() {
               <View style={{ gap: 12 }}>
                 <View style={[s.seccionCab, { alignItems: 'flex-end' }]}>
                   <T estilo={[s.subtitulo, { flexShrink: 1 }]} accessibilityRole="header">{e.plantilla.nombre}</T>
-                  <Text style={{ fontSize: 32, fontWeight: '800', color: c.entreno }}>{e.hechas}<Text style={{ fontSize: 16, color: c.tintaSuave }}>/{e.total} series</Text></Text>
+                  <Text style={{ fontSize: 32, fontFamily: CONDENSADA, color: c.entreno }}>{e.hechas}<Text style={{ fontSize: 16, color: c.tintaSuave }}>/{e.total} series</Text></Text>
                 </View>
                 <Barra pct={e.pct} etiqueta="Series completadas" colorRelleno={c.entreno} />
                 {e.completa && <Text accessibilityLiveRegion="polite" style={{ backgroundColor: c.entrenoTinte, color: c.entreno, borderRadius: 12, padding: 12, fontSize: 14, fontWeight: '700', overflow: 'hidden' }}>Sesión completa. Cuéntale al asistente cómo te sentiste para ajustar la próxima.</Text>}
@@ -73,6 +74,7 @@ export function Entrenar() {
                         </View>
                       </Pressable>
                       {abierto && <T estilo={[s.chico, { backgroundColor: c.fondo, borderRadius: 10, padding: 12 }]}>{ej.tecnica}</T>}
+                      <CampoCarga ejercicio={ej.nombre} valor={e.cargas[i] ?? null} nuevaMarca={e.nuevaMarca[i] ?? false} alGuardar={(kg) => e.cambiarCarga(i, kg)} />
                       <View accessibilityLabel={`Series de ${ej.nombre}`} style={{ flexDirection: 'row', gap: 8 }}>
                         {fila.map((hecha, j) => (
                           <Pressable key={j} accessibilityRole="checkbox" accessibilityState={{ checked: hecha }} accessibilityLabel={`Serie ${j + 1} de ${ej.nombre}`} onPress={() => e.alternarSerie(i, j)} style={{ flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: hecha ? c.entreno : c.linea, backgroundColor: hecha ? c.entreno : c.superficie, alignItems: 'center', justifyContent: 'center' }}>
@@ -86,6 +88,25 @@ export function Entrenar() {
               </View>
             )
           )}
+
+          <View style={s.seccion}>
+            <T estilo={s.seccionTitulo} accessibilityRole="header">Marcas personales</T>
+            {e.marcas.length === 0 ? (
+              <View style={s.vacioPunteado}><T estilo={[s.chico, s.suave]}>Anota la carga que usas en cada ejercicio y aquí verás tu mejor marca.</T></View>
+            ) : (
+              <View style={s.lista}>
+                {e.marcas.map((m, i) => (
+                  <View key={m.ejercicio} style={[s.fila, i === 0 && s.sinBorde]}>
+                    <View style={{ flex: 1 }}>
+                      <T>{m.ejercicio}</T>
+                      <T estilo={[s.chico, s.suave]}>{fechaCorta(m.fecha)}</T>
+                    </View>
+                    <T estilo={s.fuerte}>{formatearNumero(m.cargaKg, m.cargaKg % 1 ? 1 : 0)} kg</T>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
 
           <View style={s.seccion}>
             <T estilo={s.seccionTitulo} accessibilityRole="header">Últimas sesiones</T>
@@ -107,6 +128,39 @@ export function Entrenar() {
           </View>
         </>
       )}
+    </View>
+  );
+}
+
+function CampoCarga({ ejercicio, valor, nuevaMarca, alGuardar }: { ejercicio: string; valor: number | null; nuevaMarca: boolean; alGuardar: (kg: number | null) => void }) {
+  const [texto, setTexto] = useState(valor === null ? '' : String(valor).replace('.', ','));
+  const [error, setError] = useState<string | null>(null);
+  const guardar = () => {
+    const t = texto.trim();
+    if (!t) {
+      setError(null);
+      if (valor !== null) alGuardar(null);
+      return;
+    }
+    const n = Number(t.replace(',', '.'));
+    if (!Number.isFinite(n) || n < 0 || n > 500) return setError('Usa un número entre 0 y 500.');
+    setError(null);
+    if (n !== valor) alGuardar(Math.round(n * 10) / 10);
+  };
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <T estilo={s.chico}>Carga usada</T>
+        <TextInput accessibilityLabel={`Carga usada en ${ejercicio}, en kilos`} keyboardType="decimal-pad" placeholder="kg" placeholderTextColor={c.tintaSuave} value={texto} onChangeText={(t) => { setTexto(t); if (error) setError(null); }} onBlur={guardar} style={[s.input, { width: 96, minHeight: 44 }, error ? { borderColor: c.error } : null]} />
+        <T estilo={[s.chico, s.suave]}>kg</T>
+        {nuevaMarca && (
+          <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.entrenoTinte, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 }}>
+            <Trophy size={14} color={c.entreno} />
+            <Text style={{ fontSize: 14, fontWeight: '700', color: c.entreno }}>Nueva marca</Text>
+          </View>
+        )}
+      </View>
+      {error && <T estilo={s.error}>{error}</T>}
     </View>
   );
 }

@@ -4,7 +4,7 @@ import Svg, { Circle, Polyline } from 'react-native-svg';
 import { X } from 'lucide-react-native';
 import { DEPORTES, fechaCorta, formatearNumero, LIMITES, type Perfil, type Ritmo } from '@nutri/core';
 import { useApp, useObjetivo, type PuntoTendencia } from '@nutri/datos';
-import { AvisoAccion, Boton, BotonIcono, Cabecera, Cargando, color as c, Confirmar, Enlace, ErrorCarga, s, Segmentado, Stepper, T, useIr } from '../ui';
+import { AvisoAccion, Boton, BotonIcono, Cabecera, Cargando, color as c, CONDENSADA, Confirmar, Enlace, ErrorCarga, s, Segmentado, Stepper, T, useIr } from '../ui';
 
 type CampoNum = 'pesoKg' | 'alturaCm' | 'edad';
 const METRICAS: { k: CampoNum; nombre: string; unidad: string; paso: number }[] = [
@@ -14,7 +14,7 @@ const METRICAS: { k: CampoNum; nombre: string; unidad: string; paso: number }[] 
 ];
 const RITMOS: { id: Ritmo; nombre: string }[] = [{ id: 'suave', nombre: 'Suave' }, { id: 'moderado', nombre: 'Moderado' }, { id: 'agresivo', nombre: 'Agresivo' }];
 
-export function Objetivo({ alCerrarSesion }: { alCerrarSesion?: () => void }) {
+export function Objetivo() {
   const { modo } = useApp();
   const ir = useIr();
   const o = useObjetivo();
@@ -45,7 +45,7 @@ export function Objetivo({ alCerrarSesion }: { alCerrarSesion?: () => void }) {
 
       <View accessibilityLabel="Tu plan" accessibilityLiveRegion="polite" style={{ backgroundColor: c.oscuro, borderRadius: 20, padding: 20, gap: 8 }}>
         <Text style={{ fontSize: 14, color: c.oscuroTexto }}>Meta diaria · {p.plazoMeses} meses</Text>
-        <Text style={{ fontSize: 56, lineHeight: 60, fontWeight: '800', color: c.nutricionSobreOscuro, fontVariant: ['tabular-nums'] }}>
+        <Text style={{ fontSize: 56, lineHeight: 60, fontFamily: CONDENSADA, color: c.nutricionSobreOscuro, fontVariant: ['tabular-nums'] }}>
           {formatearNumero(plan.kcalObjetivo)}<Text style={{ fontSize: 20, color: c.oscuroTexto }}> kcal / día</Text>
         </Text>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: c.oscuroLinea }}>
@@ -129,10 +129,13 @@ export function Objetivo({ alCerrarSesion }: { alCerrarSesion?: () => void }) {
         )}
       </View>
 
+      <Boton texto="Ver medidas y fotos de progreso" ancho alPresionar={() => ir('progreso')} />
+
       <View style={s.seccion}>
         <T estilo={s.seccionTitulo} accessibilityRole="header">Cuenta</T>
         <View style={s.tarjeta}>
-          {modo === 'demo' ? <T estilo={s.chico}>Modo demo: tus datos quedan solo en este teléfono. Configura Supabase para guardarlos en tu cuenta.</T> : <Boton texto="Cerrar sesión" alPresionar={() => alCerrarSesion?.()} />}
+          {modo === 'demo' && <T estilo={s.chico}>Modo demo: tus datos quedan solo en este teléfono. Configura Supabase para guardarlos en tu cuenta.</T>}
+          <Boton texto="Cuenta y datos" alPresionar={() => ir('cuenta')} />
           <T estilo={[s.chico, s.suave]}>Esta app no reemplaza a un profesional de la salud. Ante dudas médicas, consulta a tu médico o nutricionista.</T>
         </View>
       </View>

@@ -15,6 +15,8 @@ import {
   sumarDias,
   validarPerfil,
   mejorasDelDia,
+  calcularMarcas,
+  esNuevaMarca,
   type Comida,
   type EstadoSesion,
   type Intencion,
@@ -92,6 +94,7 @@ export function useHoy() {
       estado,
       plantillaId: previa?.plantillaId ?? plantilla.id,
       series: previa?.series ?? seriesVacias(plantilla),
+      cargas: previa?.cargas ?? [],
     };
     r.actualizar((x) => ({ ...x, sesion: { id: previa?.id ?? 'tmp', ...nueva } }));
     void accion.ejecutar(
@@ -235,6 +238,8 @@ export function useEntrenar() {
     ? (plantillaPorId(sesionHoy?.plantillaId ?? '') ?? plantillaPorId(plantillaElegida ?? '') ?? plantillaDelDia(perfil.deporte, perfil.diasSemana, hoy))
     : null;
   const series = sesionHoy?.series.length ? sesionHoy.series : plantilla ? seriesVacias(plantilla) : [];
+  const cargas: (number | null)[] = plantilla ? plantilla.ejercicios.map((_, i) => sesionHoy?.cargas?.[i] ?? null) : [];
+  const previas = (d?.sesiones ?? []).filter((s) => s.fecha < hoy);
   const hechas = series.flat().filter(Boolean).length;
   const total = series.flat().length;
 
@@ -268,7 +273,15 @@ export function useEntrenar() {
     const todas = nuevas.flat().every(Boolean);
     const estadoPrevio = sesionHoy?.estado ?? 'pendiente';
     const estado: EstadoSesion = todas ? 'hecha' : estadoPrevio === 'hecha' ? 'pendiente' : estadoPrevio === 'descanso' ? 'pendiente' : estadoPrevio;
-    guardarSesion({ fecha: hoy, estado, plantillaId: plantilla.id, series: nuevas });
+    guardarSesion({ fecha: hoy, estado, plantillaId: plantilla.id, series: nuevas, cargas });
+  };
+
+  /** Carga usada en un ejercicio (kg). `null` la borra. */
+  const cambiarCarga = (ej: number, kg: number | null) => {
+    if (!plantilla) return;
+    if (kg !== null && (!Number.isFinite(kg) || kg < 0 || kg > 500)) return;
+    const nuevas = cargas.map((c, i) => (i === ej ? kg : c));
+    guardarSesion({ fecha: hoy, estado: sesionHoy?.estado ?? 'pendiente', plantillaId: plantilla.id, series, cargas: nuevas });
   };
 
   const alternarDia = (i: number) => {
@@ -311,6 +324,10 @@ export function useEntrenar() {
     alternarDia,
     entrenarIgual,
     historial,
+    cargas,
+    cambiarCarga,
+    nuevaMarca: plantilla ? plantilla.ejercicios.map((ej, i) => (series[i]?.some(Boolean) ?? false) && esNuevaMarca(ej.nombre, cargas[i], previas)) : [],
+    marcas: calcularMarcas(d?.sesiones ?? []),
     errorAccion: accion.error,
     limpiarError: accion.limpiarError,
   };

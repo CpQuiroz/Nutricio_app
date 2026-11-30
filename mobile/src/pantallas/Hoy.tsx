@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { fechaLarga, formatearNumero, type EstadoSesion } from '@nutri/core';
 import { useApp, useHoy } from '@nutri/datos';
-import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, Enlace, ErrorCarga, s, Segmentado, SinPerfil, Stepper, T, useIr } from '../ui';
+import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, CONDENSADA, Enlace, ErrorCarga, s, Segmentado, SinPerfil, Stepper, T, useIr } from '../ui';
 
 const ESTADO: Record<EstadoSesion, string> = { pendiente: 'Pendiente', hecha: 'Hecho', descanso: 'Descansaste' };
 const AREA: Record<string, { nombre: string; color: string }> = {
@@ -39,7 +39,7 @@ export function Hoy() {
           <View accessibilityLabel="Marcador del día" style={{ backgroundColor: c.oscuro, borderRadius: 20, paddingVertical: 20, flexDirection: 'row' }}>
             <Pressable accessibilityRole="link" accessibilityLabel={`${vm.kcalPasadas ? 'Pasaste tu meta por' : 'Por comer'} ${vm.kcalPasadas || vm.kcalRestantes} kcal de ${vm.plan.kcalObjetivo}. Abrir comidas`} onPress={() => ir('comidas')} style={{ flex: 1, paddingHorizontal: 20, gap: 4, borderRightWidth: 1, borderRightColor: c.oscuroLinea }}>
               <Text style={{ fontSize: 14, color: c.oscuroTexto }}>{vm.kcalPasadas ? 'Pasaste tu meta' : 'Por comer'}</Text>
-              <Text style={{ fontSize: 56, lineHeight: 60, fontWeight: '800', color: c.nutricionSobreOscuro, fontVariant: ['tabular-nums'] }}>{formatearNumero(vm.kcalPasadas || vm.kcalRestantes)}</Text>
+              <Text style={{ fontSize: 56, lineHeight: 60, fontFamily: CONDENSADA, color: c.nutricionSobreOscuro, fontVariant: ['tabular-nums'] }}>{formatearNumero(vm.kcalPasadas || vm.kcalRestantes)}</Text>
               <Text style={{ fontSize: 14, color: c.oscuroTexto }}>kcal de {formatearNumero(vm.plan.kcalObjetivo)}</Text>
               <View style={{ marginTop: 8 }}><Barra pct={vm.pctKcal} etiqueta="Calorías consumidas" colorRelleno={c.nutricionSobreOscuro} fondo={c.oscuroLinea} /></View>
             </Pressable>
@@ -47,13 +47,13 @@ export function Hoy() {
               <Text style={{ fontSize: 14, color: c.oscuroTexto }}>Entreno</Text>
               {vm.plantilla ? (
                 <>
-                  <Text style={{ fontSize: 56, lineHeight: 60, fontWeight: '800', color: c.entrenoSobreOscuro }}>{vm.plantilla.minutos}<Text style={{ fontSize: 20 }}> min</Text></Text>
+                  <Text style={{ fontSize: 56, lineHeight: 60, fontFamily: CONDENSADA, color: c.entrenoSobreOscuro }}>{vm.plantilla.minutos}<Text style={{ fontSize: 20 }}> min</Text></Text>
                   <Text style={{ fontSize: 14, color: c.oscuroTexto }}>{vm.plantilla.nombre}</Text>
                   <Text style={{ marginTop: 8, alignSelf: 'flex-start', fontSize: 12, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', backgroundColor: vm.estadoSesion === 'hecha' ? c.entrenoSobreOscuro : c.oscuroLinea, color: vm.estadoSesion === 'hecha' ? c.tinta : c.blanco }}>{ESTADO[vm.estadoSesion]}</Text>
                 </>
               ) : (
                 <>
-                  <Text style={{ fontSize: 44, lineHeight: 60, fontWeight: '800', color: c.entrenoSobreOscuro }}>Libre</Text>
+                  <Text style={{ fontSize: 44, lineHeight: 60, fontFamily: CONDENSADA, color: c.entrenoSobreOscuro }}>Libre</Text>
                   <Text style={{ fontSize: 14, color: c.oscuroTexto }}>Sin entreno en tu plan</Text>
                 </>
               )}

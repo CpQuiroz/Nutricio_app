@@ -3,11 +3,12 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Minus, Plus, X } from 'lucide-react-native';
 import { ALIMENTOS_FRECUENTES, buscarAlimento, fechaLarga, formatearNumero, type Momento } from '@nutri/core';
 import { BORRADOR_VACIO, useApp, useComidas, validarComida, VASOS_META, type BorradorComida, type ErroresComida } from '@nutri/datos';
-import { AvisoAccion, Barra, Boton, BotonIcono, Cabecera, Cargando, color as c, Confirmar, ErrorCarga, s, T } from '../ui';
+import { AvisoAccion, Barra, Boton, BotonIcono, Cabecera, Cargando, color as c, CONDENSADA, Confirmar, ErrorCarga, s, T, useIr } from '../ui';
 
 export function Comidas() {
   const { hoy } = useApp();
   const m = useComidas();
+  const ir = useIr();
   const [abierta, setAbierta] = useState<Momento | null>(null);
   const [borrando, setBorrando] = useState<string | null>(null);
 
@@ -17,7 +18,7 @@ export function Comidas() {
         meta={fechaLarga(hoy)}
         titulo="Comidas"
         derecha={m.estado === 'listo' ? (
-          <Text style={{ fontSize: 28, fontWeight: '800', color: c.nutricion }}>
+          <Text style={{ fontSize: 28, fontFamily: CONDENSADA, color: c.nutricion }}>
             {formatearNumero(m.totalKcal)}<Text style={{ fontSize: 14, color: c.tintaSuave }}>{m.metaKcal ? ` / ${formatearNumero(m.metaKcal)}` : ''} kcal</Text>
           </Text>
         ) : undefined}
@@ -49,6 +50,8 @@ export function Comidas() {
               </View>
             </View>
           </View>
+
+          <Boton texto="Plan de la semana y lista de compras" variante="bordeNutricion" ancho alPresionar={() => ir('plan')} />
 
           {m.diaVacio && (
             <T estilo={{ padding: 16, borderRadius: 14, backgroundColor: c.nutricionTinte, overflow: 'hidden' }}>

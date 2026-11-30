@@ -1,4 +1,23 @@
-import type { Agua, Comida, Mensaje, NuevaComida, Perfil, Recuperacion, RegistroPeso, Sesion } from '@nutri/core';
+import type { Agua, CampoMedida, Comida, Medida, Mensaje, NuevaComida, Perfil, PlanSemanal, Recuperacion, RegistroPeso, Sesion } from '@nutri/core';
+
+export interface FotoProgreso {
+  id: string;
+  fecha: string;
+  /** URL para mostrarla (firmada y temporal en Supabase). */
+  url: string;
+}
+
+export interface ArchivoFoto {
+  datos: Blob | ArrayBuffer;
+  tipo: 'image/jpeg' | 'image/png' | 'image/webp';
+  /** URL local para el modo demo (data URL en web, uri del archivo en móvil). */
+  vistaPrevia: string;
+}
+
+export interface PlanGuardado {
+  plan: PlanSemanal;
+  comprados: string[];
+}
 
 /** Contrato de persistencia. Web y móvil hablan solo con esto. */
 export interface Repositorio {
@@ -29,6 +48,24 @@ export interface Repositorio {
 
   listarMensajes(limite: number): Promise<Mensaje[]>;
   agregarMensaje(m: Omit<Mensaje, 'id' | 'creadoEn'>): Promise<Mensaje>;
+
+  listarAgua(desde: string, hasta: string): Promise<Agua[]>;
+
+  listarMedidas(): Promise<Medida[]>;
+  /** Una medición por día: reemplaza la de `fecha` si existe. */
+  guardarMedida(fecha: string, valores: Record<CampoMedida, number | null>): Promise<Medida>;
+  borrarMedida(id: string): Promise<void>;
+
+  listarFotos(): Promise<FotoProgreso[]>;
+  subirFoto(fecha: string, archivo: ArchivoFoto): Promise<FotoProgreso>;
+  borrarFoto(id: string): Promise<void>;
+
+  /** Plan de la semana que empieza el lunes `semana`. */
+  obtenerPlan(semana: string): Promise<PlanGuardado | null>;
+  guardarPlan(semana: string, p: PlanGuardado): Promise<void>;
+
+  /** Borra todos los datos y la cuenta. Irreversible. */
+  borrarCuenta(): Promise<void>;
 }
 
 /** Error con mensaje listo para mostrar al usuario. */

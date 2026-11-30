@@ -55,6 +55,8 @@ export interface Sesion {
   plantillaId: string;
   /** Una fila por ejercicio, una columna por serie: `true` = hecha. */
   series: boolean[][];
+  /** Carga usada por ejercicio en kg (para marcas personales). */
+  cargas?: (number | null)[];
 }
 
 export interface Recuperacion {
