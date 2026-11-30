@@ -1,4 +1,4 @@
-import type { Perfil, Plazo, Ritmo, Sexo } from './tipos';
+import type { Perfil, PlanAlimentacionId, Plazo, Ritmo, Sexo } from './tipos';
 
 // Cálculo nutricional. Funciones puras: sin fechas, sin red, sin estado.
 //
@@ -12,7 +12,8 @@ import type { Perfil, Plazo, Ritmo, Sexo } from './tipos';
 //   0,8 g/kg; el resto, carbohidratos.
 
 export const PISO_KCAL: Record<Sexo, number> = { m: 1500, f: 1200 };
-export const DEFICIT_POR_RITMO: Record<Ritmo, number> = { suave: 300, moderado: 450, agresivo: 700 };
+/** Negativo = superávit (volumen). */
+export const DEFICIT_POR_RITMO: Record<Ritmo, number> = { suave: 300, moderado: 450, agresivo: 700, mantener: 0, volumen: -250 };
 /** Déficit máximo seguro como fracción del gasto total. */
 export const DEFICIT_MAX_FRACCION = 0.25;
 export const KCAL_POR_KG_GRASA = 7700;
@@ -69,7 +70,7 @@ export function ritmoPorDefecto(plazo: Plazo): Ritmo {
 
 const redondear10 = (n: number) => Math.round(n / 10) * 10;
 
-export function calcularPlan(perfil: Perfil): Plan {
+export function calcularPlan(perfil: Perfil, planAlimentacion: PlanAlimentacionId = 'flexible'): Plan {
   const tmb = tasaMetabolicaBasal(perfil.pesoKg, perfil.alturaCm, perfil.edad, perfil.sexo);
   const factor = factorActividad(contarDias(perfil.diasSemana));
   const gasto = tmb * factor;
@@ -79,7 +80,7 @@ export function calcularPlan(perfil: Perfil): Plan {
   const avisos: Aviso[] = [];
 
   let deficit = deficitPedido;
-  if (deficit > deficitMax) {
+  if (deficit > 0 && deficit > deficitMax) {
     deficit = deficitMax;
     avisos.push({
       codigo: 'deficit_excesivo',
@@ -95,7 +96,8 @@ export function calcularPlan(perfil: Perfil): Plan {
       texto: `Lo ajustamos al mínimo seguro de ${formatearNumero(piso)} kcal. Para comer menos que eso, consulta a un profesional de la salud.`,
     });
   }
-  const deficitAplicado = Math.max(0, Math.round(gasto - kcal));
+  // Negativo = superávit (ritmo volumen).
+  const deficitAplicado = deficitPedido < 0 ? Math.round(gasto - kcal) : Math.max(0, Math.round(gasto - kcal));
 
   if (perfil.edad < 18) {
     avisos.push({
@@ -104,14 +106,7 @@ export function calcularPlan(perfil: Perfil): Plan {
     });
   }
 
-  const proteinaG = Math.round(perfil.pesoKg * PROTEINA_G_POR_KG);
-  let grasasG = Math.round(perfil.pesoKg * GRASA_G_POR_KG);
-  let carbosKcal = kcal - proteinaG * 4 - grasasG * 9;
-  if (carbosKcal < 0) {
-    grasasG = Math.round(perfil.pesoKg * GRASA_G_POR_KG_MIN);
-    carbosKcal = kcal - proteinaG * 4 - grasasG * 9;
-  }
-  const carbosG = Math.max(0, Math.round(carbosKcal / 4));
+  const { proteinaG, grasasG, carbosG } = repartirMacros(perfil.pesoKg, kcal, planAlimentacion);
 
   const semanas = perfil.plazoMeses === 3 ? 12 : 24;
   const perdidaEstimadaKg = Math.round(((deficitAplicado * 7 * semanas) / KCAL_POR_KG_GRASA) * 10) / 10;
@@ -183,4 +178,45 @@ export function sumarComidas(comidas: readonly { kcal: number; proteinaG: number
 export function porcentaje(valor: number, meta: number): number {
   if (meta <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((valor / meta) * 100)));
+}
+
+/**
+ * Reparto de macros según el tipo de plan de alimentación.
+ * Siempre: proteína ≥ 1,6 g/kg, grasas ≥ 0,6 g/kg, carbohidratos ≥ 0.
+ */
+export function repartirMacros(pesoKg: number, kcal: number, plan: PlanAlimentacionId = 'flexible'): { proteinaG: number; grasasG: number; carbosG: number } {
+  const porKg = (g: number) => Math.round(pesoKg * g);
+  let p: number;
+  let g: number;
+  let c: number | null = null;
+  switch (plan) {
+    case 'equilibrado':
+      p = Math.max(porKg(1.8), Math.round((kcal * 0.25) / 4));
+      g = Math.round((kcal * 0.3) / 9);
+      break;
+    case 'alta_proteina':
+      p = porKg(2.3);
+      g = porKg(0.8);
+      break;
+    case 'bajo_carbo':
+      p = porKg(2.0);
+      c = Math.round((kcal * 0.25) / 4);
+      g = Math.round((kcal - p * 4 - c * 4) / 9);
+      break;
+    case 'vegetariano':
+      p = porKg(1.8);
+      g = Math.round((kcal * 0.3) / 9);
+      break;
+    default: // flexible y ayuno 16:8
+      p = porKg(PROTEINA_G_POR_KG);
+      g = porKg(GRASA_G_POR_KG);
+  }
+  p = Math.max(p, porKg(1.6));
+  g = Math.max(g, porKg(GRASA_G_POR_KG_MIN));
+  if (c === null) c = Math.round((kcal - p * 4 - g * 9) / 4);
+  if (c < 0) {
+    g = porKg(GRASA_G_POR_KG_MIN);
+    c = Math.round((kcal - p * 4 - g * 9) / 4);
+  }
+  return { proteinaG: p, grasasG: g, carbosG: Math.max(0, c) };
 }

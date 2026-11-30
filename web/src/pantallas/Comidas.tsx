@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
-import { Minus, Plus, X } from 'lucide-react';
-import { ALIMENTOS_FRECUENTES, buscarAlimento, fechaLarga, formatearNumero, type Momento } from '@nutri/core';
+import { Calculator, Minus, Plus, X } from 'lucide-react';
+import { ALIMENTOS_FRECUENTES, buscarAlimento, buscarAlimentos, calcularAlimento, fechaLarga, formatearNumero, type AlimentoBase, type Momento } from '@nutri/core';
 import { BORRADOR_VACIO, useApp, useComidas, validarComida, VASOS_META, type BorradorComida, type ErroresComida } from '@nutri/datos';
 import { AvisoAccion, Barra, Cabecera, Cargando, ErrorCarga } from '../componentes/comunes';
 import { Confirmar } from '../componentes/Confirmar';
@@ -53,7 +53,10 @@ export function Comidas() {
             </div>
           </section>
 
-          <a href="#/plan" className="btn btn-borde-nutricion btn-ancho">Plan de la semana y lista de compras</a>
+          <div className="acciones">
+            <a href="#/plan" className="btn btn-borde-nutricion" style={{ flex: 1 }}>Plan y lista de compras</a>
+            <a href="#/recetas" className="btn btn-borde-nutricion" style={{ flex: 1 }}>Recetas</a>
+          </div>
 
           {c.diaVacio && (
             <p className="banner-nutricion">Aún no registras comidas hoy. Empieza por lo último que comiste: con una sola comida el asistente ya puede darte ideas.</p>
@@ -169,8 +172,15 @@ function FormComida({ momento, guardando, alCancelar, alGuardar }: { momento: st
     );
   };
 
+  const usarCalculo = (c: { nombre: string; kcal: number; proteinaG: number; carbosG: number; grasasG: number }) => {
+    const nuevo = { nombre: c.nombre, kcal: String(c.kcal), proteinaG: String(c.proteinaG), carbosG: String(c.carbosG), grasasG: String(c.grasasG) };
+    setB(nuevo);
+    setErrores(validarComida(nuevo));
+  };
+
   return (
     <form className="tarjeta formulario" onSubmit={enviar} aria-label={`Agregar comida a ${momento}`} noValidate>
+      <Calculadora alUsar={usarCalculo} />
       {campo('nombre', 'Qué comiste', { list: `${id}-frecuentes`, autoComplete: 'off', autoFocus: true })}
       <datalist id={`${id}-frecuentes`}>
         {ALIMENTOS_FRECUENTES.map((a) => <option key={a.nombre} value={a.nombre} />)}
@@ -187,5 +197,75 @@ function FormComida({ momento, guardando, alCancelar, alGuardar }: { momento: st
         <button type="submit" className="btn btn-nutricion" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar comida'}</button>
       </div>
     </form>
+  );
+}
+
+/** Busca un alimento, pide la cantidad y calcula calorías y macros. */
+function Calculadora({ alUsar }: { alUsar: (c: { nombre: string; kcal: number; proteinaG: number; carbosG: number; grasasG: number }) => void }) {
+  const id = useId();
+  const [abierta, setAbierta] = useState(false);
+  const [texto, setTexto] = useState('');
+  const [elegido, setElegido] = useState<AlimentoBase | null>(null);
+  const [cantidad, setCantidad] = useState('1');
+  const [unidad, setUnidad] = useState<'porcion' | 'g'>('porcion');
+  const resultados = elegido ? [] : buscarAlimentos(texto);
+  const n = Number(cantidad.replace(',', '.'));
+  const valida = Number.isFinite(n) && n > 0 && n <= (unidad === 'g' ? 3000 : 20);
+  const calc = elegido && valida ? calcularAlimento(elegido, n, unidad) : null;
+
+  if (!abierta) {
+    return (
+      <button type="button" className="btn btn-chico btn-borde-nutricion" onClick={() => setAbierta(true)}>
+        <Calculator size={16} aria-hidden />Calcular calorías de un alimento
+      </button>
+    );
+  }
+  return (
+    <div className="seccion" style={{ padding: 12, borderRadius: 12, background: 'var(--c-fondo)' }} role="group" aria-label="Calculadora de calorías">
+      {!elegido ? (
+        <>
+          <div className="campo">
+            <label htmlFor={`${id}-buscar`}>Buscar alimento</label>
+            <input id={`${id}-buscar`} type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej.: arroz, pollo, plátano" autoComplete="off" />
+          </div>
+          {texto.trim().length >= 2 && resultados.length === 0 && <p className="chico suave">No lo encontramos. Escribe los valores a mano más abajo.</p>}
+          {resultados.length > 0 && (
+            <div className="lista" style={{ padding: 0 }}>
+              {resultados.map((a) => (
+                <button key={a.id} type="button" className="mejora" style={{ alignItems: 'center' }} onClick={() => { setElegido(a); setCantidad('1'); setUnidad('porcion'); }}>
+                  <span className="fila-texto" style={{ flex: 1 }}><span>{a.nombre}</span><span className="chico suave">{a.kcal} kcal por 100 g · {a.porcion.nombre} = {a.porcion.gramos} g</span></span>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="seccion-cab"><span className="fuerte">{elegido.nombre}</span>
+            <button type="button" className="enlace" style={{ background: 'none', border: 'none', padding: 0 }} onClick={() => setElegido(null)}>Cambiar</button></div>
+          <div className="campos">
+            <div className="campo">
+              <label htmlFor={`${id}-cant`}>Cantidad</label>
+              <input id={`${id}-cant`} inputMode="decimal" value={cantidad} onChange={(e) => setCantidad(e.target.value)} aria-invalid={!valida} aria-describedby={!valida ? `${id}-cant-e` : undefined} />
+              {!valida && <span id={`${id}-cant-e`} className="error">{unidad === 'g' ? 'Usa entre 1 y 3.000 g.' : 'Usa entre 0,25 y 20 porciones.'}</span>}
+            </div>
+            <div className="campo">
+              <span className="chico fuerte" id={`${id}-uni`}>Unidad</span>
+              <div role="group" aria-labelledby={`${id}-uni`} className="segmentado">
+                <button type="button" className="segmento" aria-pressed={unidad === 'porcion'} onClick={() => { setUnidad('porcion'); setCantidad('1'); }}>Porción</button>
+                <button type="button" className="segmento" aria-pressed={unidad === 'g'} onClick={() => { setUnidad('g'); setCantidad(String(elegido.porcion.gramos)); }}>Gramos</button>
+              </div>
+            </div>
+          </div>
+          {unidad === 'porcion' && <p className="meta">1 porción = {elegido.porcion.nombre} ({elegido.porcion.gramos} g)</p>}
+          {calc && (
+            <p role="status" className="chico" aria-live="polite">
+              <strong>{formatearNumero(calc.kcal)} kcal</strong> · {formatearNumero(calc.proteinaG, 1)} g proteína · {formatearNumero(calc.carbosG, 1)} g carbos · {formatearNumero(calc.grasasG, 1)} g grasas ({calc.gramos} g)
+            </p>
+          )}
+          <button type="button" className="btn btn-nutricion btn-chico" disabled={!calc} onClick={() => { if (calc) { alUsar(calc); setAbierta(false); setElegido(null); setTexto(''); } }}>Usar estos valores</button>
+        </>
+      )}
+    </div>
   );
 }

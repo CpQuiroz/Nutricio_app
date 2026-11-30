@@ -12,6 +12,7 @@ export function PlanComidas() {
   const [dia, setDia] = useState(p.diaHoy);
   const [vista, setVista] = useState<'plan' | 'compras'>('plan');
   const [regenerar, setRegenerar] = useState(false);
+  const [cambiandoTipo, setCambiandoTipo] = useState(false);
   const d = p.dias?.[dia];
 
   return (
@@ -31,8 +32,32 @@ export function PlanComidas() {
       {p.estado === 'listo' && p.meta && !p.dias && (
         <section className="tarjeta">
           <h2 className="seccion-titulo">Arma tu semana</h2>
-          <p>Te proponemos 4 comidas al día para llegar a {formatearNumero(p.meta.kcalObjetivo)} kcal y {p.meta.proteinaG} g de proteína. Después cambias lo que quieras.</p>
+          <p>Te proponemos tus comidas del día, con recetas de tu plan, para llegar a {formatearNumero(p.meta.kcalObjetivo)} kcal y {p.meta.proteinaG} g de proteína. Después cambias lo que quieras.</p>
           <button type="button" className="btn btn-nutricion" onClick={p.generar}>Generar mi plan</button>
+        </section>
+      )}
+
+      {p.meta && (
+        <section className="tarjeta" style={{ gap: 8 }} aria-label="Tipo de plan">
+          <p className="meta">Tu plan de alimentación</p>
+          <p className="fuerte">{p.tipo.nombre}</p>
+          <p className="chico">{p.tipo.resumen}</p>
+          <p className="chico suave">{p.tipo.reparto} · meta {formatearNumero(p.meta.kcalObjetivo)} kcal, {p.meta.proteinaG} g proteína</p>
+          {!p.tienePreferencias && <a href="#/cuestionario" className="enlace">Responde el cuestionario para adaptar las recetas a tu dieta</a>}
+          {cambiandoTipo ? (
+            <div role="radiogroup" aria-label="Tipo de plan de alimentación" className="seccion">
+              <p className="chico">Al cambiar el tipo, rearmamos la semana con recetas de ese plan.</p>
+              {p.tipos.map((t) => (
+                <button key={t.id} type="button" role="radio" aria-checked={t.id === p.tipo.id} className="mejora" style={{ border: `1px solid ${t.id === p.tipo.id ? 'var(--c-nutricion)' : 'var(--c-linea)'}`, borderRadius: 12 }}
+                  onClick={() => { setCambiandoTipo(false); if (t.id !== p.tipo.id) p.cambiarTipo(t.id); }}>
+                  <span className="fila-texto"><span className="fuerte">{t.nombre}</span><span className="chico">{t.resumen}</span><span className="chico suave">{t.paraQuien}</span></span>
+                </button>
+              ))}
+              <button type="button" className="btn btn-neutro btn-chico" onClick={() => setCambiandoTipo(false)}>Cancelar</button>
+            </div>
+          ) : (
+            <button type="button" className="btn btn-chico btn-borde-nutricion" onClick={() => setCambiandoTipo(true)}>Cambiar tipo de plan</button>
+          )}
         </section>
       )}
 
@@ -61,7 +86,7 @@ export function PlanComidas() {
               {d.comidas.map((c, m) => (
                 <div key={m} className="tarjeta" style={{ gap: 8 }}>
                   <div className="campo">
-                    <label htmlFor={`receta-${m}`}>{MOMENTO[c.momento]}</label>
+                    <label htmlFor={`receta-${m}`}>{MOMENTO[c.momento]}{d.comidas.filter((x) => x.momento === c.momento).length > 1 ? ` ${d.comidas.slice(0, m + 1).filter((x) => x.momento === c.momento).length}` : ''}</label>
                     <select id={`receta-${m}`} value={c.celda?.receta ?? ''} onChange={(e) => p.cambiarReceta(dia, m, e.target.value || null)}
                       style={{ minHeight: 48, border: '1px solid var(--c-linea)', borderRadius: 10, padding: '0 12px', background: 'var(--c-superficie)', fontSize: 16 }}>
                       <option value="">Sin planificar</option>

@@ -27,6 +27,13 @@ export function Hoy() {
 
       {vm && (
         <>
+          {vm.sinCuestionario && (
+            <section className="tarjeta">
+              <h2 className="seccion-titulo">Personaliza tu plan</h2>
+              <p>Responde el cuestionario (2 minutos) y te armamos un plan de alimentación y un programa de entreno a tu medida.</p>
+              <a href="#/cuestionario" className="btn btn-nutricion">Responder el cuestionario</a>
+            </section>
+          )}
           <section aria-label="Marcador del día" className="marcador">
             <a href="#/comidas" className="marcador-col">
               <span className="etq">{vm.kcalPasadas ? 'Pasaste tu meta' : 'Por comer'}</span>
@@ -118,7 +125,11 @@ export function Hoy() {
                 </button>
               ))}
             </div>
-            <a href="#/asistente" className="enlace">Preguntar al asistente</a>
+            <div className="acciones" style={{ gap: 16 }}>
+              <a href="#/asistente" className="enlace">Preguntar al asistente</a>
+              <a href="#/consejos" className="enlace">Ver consejos</a>
+              <a href="#/progreso" className="enlace">Ver mi evolución</a>
+            </div>
           </section>
         </>
       )}

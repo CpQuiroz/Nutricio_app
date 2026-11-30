@@ -10,6 +10,8 @@ const RITMOS: { id: Ritmo; nombre: string }[] = [
   { id: 'suave', nombre: 'Suave' },
   { id: 'moderado', nombre: 'Moderado' },
   { id: 'agresivo', nombre: 'Agresivo' },
+  { id: 'mantener', nombre: 'Mantener' },
+  { id: 'volumen', nombre: 'Ganar' },
 ];
 
 type CampoNum = 'pesoKg' | 'alturaCm' | 'edad';
@@ -48,12 +50,12 @@ export function Objetivo() {
       <AvisoAccion mensaje={o.errorAccion} alCerrar={o.limpiarError} />
 
       <section aria-label="Tu plan" aria-live="polite" className="marcador marcador-solo">
-        <span className="etq">Meta diaria · {p.plazoMeses} meses</span>
+        <span className="etq">Meta diaria · {p.plazoMeses} meses · {o.planAlimentacion.nombre}</span>
         <span className="num num-nutricion">{formatearNumero(plan.kcalObjetivo)}<small style={{ color: 'var(--c-oscuroTexto)' }}>kcal / día</small></span>
         <div className="marcador-datos">
           <div><div className="etq" style={{ fontSize: 12, lineHeight: '16px' }}>Proteína</div><div className="dato">{plan.proteinaG} g</div></div>
-          <div><div className="etq" style={{ fontSize: 12, lineHeight: '16px' }}>Déficit</div><div className="dato">{plan.deficitAplicado} kcal</div></div>
-          <div><div className="etq" style={{ fontSize: 12, lineHeight: '16px' }}>Grasa estimada</div><div className="dato">−{formatearNumero(plan.perdidaEstimadaKg, 1)} kg</div></div>
+          <div><div className="etq" style={{ fontSize: 12, lineHeight: '16px' }}>{plan.deficitAplicado < 0 ? 'Superávit' : 'Déficit'}</div><div className="dato">{Math.abs(plan.deficitAplicado)} kcal</div></div>
+          <div><div className="etq" style={{ fontSize: 12, lineHeight: '16px' }}>{plan.perdidaEstimadaKg < 0 ? 'Peso estimado' : 'Grasa estimada'}</div><div className="dato">{plan.perdidaEstimadaKg < 0 ? '+' : plan.perdidaEstimadaKg > 0 ? '−' : ''}{formatearNumero(Math.abs(plan.perdidaEstimadaKg), 1)} kg</div></div>
         </div>
         <span className="etq" style={{ fontSize: 12, lineHeight: '16px' }}>
           Gasto estimado {formatearNumero(plan.gasto)} kcal (Mifflin-St Jeor + {p.diasSemana.filter(Boolean).length} días de entreno). Carbos {plan.carbosG} g · grasas {plan.grasasG} g.
@@ -91,8 +93,12 @@ export function Objetivo() {
       <section className="seccion">
         <h2 className="seccion-titulo">Plazo y ritmo</h2>
         <Segmentado etiqueta="Plazo" valor={p.plazoMeses} alCambiar={(plazoMeses) => o.cambiar({ plazoMeses })} opciones={[{ id: 3, nombre: '3 meses' }, { id: 6, nombre: '6 meses' }]} />
-        <Segmentado etiqueta="Ritmo de déficit" valor={p.ritmo} alCambiar={(ritmo) => o.cambiar({ ritmo })} opciones={RITMOS} />
-        <p className="meta">Suave: −300 kcal. Moderado: −450. Agresivo: −700, limitado al 25 % de tu gasto y al mínimo seguro.</p>
+        <div role="radiogroup" aria-label="Ritmo" className="chips">
+          {RITMOS.map((r) => (
+            <button key={r.id} type="button" role="radio" aria-checked={p.ritmo === r.id} aria-pressed={p.ritmo === r.id} className="chip entreno" onClick={() => o.cambiar({ ritmo: r.id })}>{r.nombre}</button>
+          ))}
+        </div>
+        <p className="meta">Suave: −300 kcal. Moderado: −450. Agresivo: −700, limitado al 25 % de tu gasto y al mínimo seguro. Mantener: tu gasto. Ganar: +250 kcal para ganar músculo.</p>
       </section>
 
       <section className="seccion">
@@ -156,7 +162,8 @@ export function Objetivo() {
         <p className="meta">Cada vez que guardas un peso distinto, queda registrado con la fecha de hoy.</p>
       </section>
 
-      <a href="#/progreso" className="btn btn-ancho">Ver medidas y fotos de progreso</a>
+      <a href="#/progreso" className="btn btn-ancho">Ver evolución, medidas y fotos</a>
+      <a href="#/cuestionario" className="btn btn-borde-nutricion btn-ancho">{o.tieneCuestionario ? 'Responder el cuestionario de nuevo' : 'Responder el cuestionario'}</a>
 
       <section className="seccion">
         <h2 className="seccion-titulo">Cuenta</h2>

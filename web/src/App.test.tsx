@@ -40,7 +40,7 @@ describe('Hoy', () => {
 
   it('sin perfil invita a definir el objetivo', async () => {
     montar('hoy', { repo: crearRepositorioLocal(almacenEnMemoria()) });
-    expect(await screen.findByRole('link', { name: 'Definir mi objetivo' })).toBeTruthy();
+    expect(await screen.findByRole('link', { name: 'Responder el cuestionario' })).toBeTruthy();
   });
 
   it('error de carga con reintento', async () => {
@@ -118,7 +118,7 @@ describe('Mi objetivo', () => {
     s.perfil = { ...s.perfil!, sexo: 'f', pesoKg: 46, alturaCm: 150, edad: 60, diasSemana: [false, false, false, false, false, false, false] };
     montar('objetivo', { repo: crearRepositorioLocal(almacenEnMemoria(), { semilla: s }) });
     await screen.findByRole('heading', { name: 'Mi objetivo' });
-    await userEvent.click(await screen.findByRole('button', { name: 'Agresivo' }));
+    await userEvent.click(await screen.findByRole('radio', { name: 'Agresivo' }));
     const avisos = await screen.findAllByRole('status');
     expect(avisos.some((a) => /mínimo seguro de 1\.200 kcal.*consulta a un profesional/.test(a.textContent ?? ''))).toBe(true);
     expect(screen.getByRole('region', { name: 'Tu plan' }).textContent).toMatch(/1\.200/);

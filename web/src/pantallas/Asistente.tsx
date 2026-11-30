@@ -71,6 +71,7 @@ export function Asistente() {
             <div ref={fin} />
           </div>
 
+          <a href="#/consejos" className="enlace">Ver consejos de alimentación, salud y estado físico</a>
           <form className="redactor" onSubmit={enviar}>
             <label htmlFor="consulta" className="sr-only">Tu consulta</label>
             <input id="consulta" value={borrador} onChange={(e) => setBorrador(e.target.value)} placeholder="Ej.: ¿por qué no bajo de peso?" maxLength={1000} autoComplete="off" />

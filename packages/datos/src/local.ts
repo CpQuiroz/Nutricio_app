@@ -1,4 +1,4 @@
-import { sumarDias, type Agua, type Comida, type Medida, type Mensaje, type Perfil, type Recuperacion, type RegistroPeso, type Sesion } from '@nutri/core';
+import { sumarDias, type Agua, type Comida, type Medida, type Mensaje, type Perfil, type Preferencias, type Recuperacion, type RegistroPeso, type Sesion } from '@nutri/core';
 import { nuevoId, type FotoProgreso, type PlanGuardado, type Repositorio } from './repositorio';
 
 // Repositorio local ("modo demo"): guarda todo en un JSON dentro de
@@ -12,6 +12,7 @@ export interface Almacen {
 
 interface Db {
   perfil: Perfil | null;
+  preferencias: Preferencias | null;
   pesos: RegistroPeso[];
   comidas: Comida[];
   agua: Agua[];
@@ -25,7 +26,7 @@ interface Db {
 }
 
 const CLAVE = 'nutri:v1';
-const vacia = (): Db => ({ perfil: null, pesos: [], comidas: [], agua: [], sesiones: [], recuperacion: [], mejoras: {}, mensajes: [], medidas: [], fotos: [], planes: {} });
+const vacia = (): Db => ({ perfil: null, preferencias: null, pesos: [], comidas: [], agua: [], sesiones: [], recuperacion: [], mejoras: {}, mensajes: [], medidas: [], fotos: [], planes: {} });
 
 export function almacenEnMemoria(): Almacen {
   const m = new Map<string, string>();
@@ -106,6 +107,8 @@ export function crearRepositorioLocal(almacen: Almacen, opciones: { semilla?: Db
   return {
     obtenerPerfil: async () => (await cargar()).perfil,
     guardarPerfil: (perfil) => mutar((db) => void (db.perfil = perfil)),
+    obtenerPreferencias: async () => (await cargar()).preferencias,
+    guardarPreferencias: (p) => mutar((db) => void (db.preferencias = p)),
 
     listarPesos: async (desde) => (await cargar()).pesos.filter((p) => p.fecha >= desde).sort((a, b) => a.fecha.localeCompare(b.fecha)),
     guardarPeso: (fecha, pesoKg) =>

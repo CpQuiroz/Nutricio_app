@@ -102,7 +102,8 @@ export function SinPerfil({ que }: { que: string }) {
     <section className="tarjeta">
       <h2 className="seccion-titulo">Primero, tu objetivo</h2>
       <p>Con tu peso, altura, edad y días de entreno calculamos tu meta de calorías y {que}.</p>
-      <a href="#/objetivo" className="btn btn-nutricion">Definir mi objetivo</a>
+      <a href="#/cuestionario" className="btn btn-nutricion">Responder el cuestionario</a>
+      <p className="meta">Son 5 pasos cortos. Al final te recomendamos un plan de alimentación y un programa de entrenamiento.</p>
     </section>
   );
 }

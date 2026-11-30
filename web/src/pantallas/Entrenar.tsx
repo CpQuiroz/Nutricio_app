@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ChevronDown, Trophy } from 'lucide-react';
-import { fechaCorta, formatearNumero, type EstadoSesion } from '@nutri/core';
+import { ChevronDown, PlayCircle, Trophy } from 'lucide-react';
+import { fechaCorta, formatearNumero, urlVideo, type EstadoSesion } from '@nutri/core';
 import { useEntrenar } from '@nutri/datos';
 import { AvisoAccion, Barra, Cabecera, Cargando, ErrorCarga, SinPerfil } from '../componentes/comunes';
 
@@ -19,6 +19,18 @@ export function Entrenar() {
 
       {e.estado === 'listo' && !e.sinPerfil && (
         <>
+          <section className="tarjeta" style={{ gap: 8 }}>
+            {e.programa ? (
+              <>
+                <p className="meta">Programa · semana {e.semanaPrograma} de {e.programa.semanas}</p>
+                <p className="fuerte">{e.programa.nombre}</p>
+              </>
+            ) : (
+              <p className="chico">Sin programa: rotamos sesiones de tu deporte.</p>
+            )}
+            <a href="#/programas" className="enlace">{e.programa ? 'Cambiar de programa' : 'Elegir un programa'}</a>
+          </section>
+
           <section className="seccion">
             <div className="seccion-cab">
               <h2 className="seccion-titulo">Tus días de entreno</h2>
@@ -74,6 +86,9 @@ export function Entrenar() {
                         </span>
                       </button>
                       {abierto && <p className="tecnica">{ej.tecnica}</p>}
+                      <a href={urlVideo(ej)} target="_blank" rel="noopener noreferrer" className="enlace" style={{ gap: 6, color: 'var(--c-entreno)' }} aria-label={`Ver video de ${ej.nombre} (abre YouTube)`}>
+                        <PlayCircle size={18} aria-hidden />Ver video
+                      </a>
                       <CampoCarga
                         ejercicio={ej.nombre}
                         valor={e.cargas[i] ?? null}

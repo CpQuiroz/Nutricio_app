@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react';
 import { Camera, X } from 'lucide-react';
 import { CAMPOS_MEDIDA, fechaCorta, formatearNumero, validarMedida } from '@nutri/core';
-import { useProgreso, type BorradorMedida } from '@nutri/datos';
+import { useEvolucion, useProgreso, type BorradorMedida } from '@nutri/datos';
+import { GraficoBarras, GraficoLinea } from '../componentes/Graficos';
 import { AvisoAccion, Cargando, ErrorCarga } from '../componentes/comunes';
 import { Confirmar } from '../componentes/Confirmar';
 import { SubCabecera } from '../componentes/SubCabecera';
 
 export function Progreso() {
   const p = useProgreso();
+  const ev = useEvolucion();
   const [b, setB] = useState<BorradorMedida>({});
   const [tocados, setTocados] = useState(false);
   const [borrando, setBorrando] = useState<string | null>(null);
@@ -44,7 +46,18 @@ export function Progreso() {
 
   return (
     <div className="pantalla">
-      <SubCabecera volver="objetivo" nombreVolver="Mi objetivo" titulo="Progreso" meta="Medidas y fotos, además del peso" />
+      <SubCabecera volver="objetivo" nombreVolver="Mi objetivo" titulo="Progreso" meta="Tu evolución, medidas y fotos" />
+      {ev.datos && (
+        <section className="seccion" aria-label="Gráficos de evolución">
+          <h2 className="seccion-titulo">Evolución</h2>
+          <div className="tarjeta"><GraficoLinea titulo="Peso (promedio semanal)" puntos={ev.datos.peso} unidad="kg" vacio="Registra tu peso al menos 2 semanas para ver la tendencia." porSemana /></div>
+          <div className="tarjeta"><GraficoLinea titulo="Cintura" puntos={ev.datos.cintura} unidad="cm" vacio="Registra tu cintura 2 veces para ver la tendencia." color="var(--c-nutricion)" /></div>
+          <div className="tarjeta"><GraficoBarras titulo="Calorías, últimos 14 días" puntos={ev.datos.kcal} unidad="kcal" meta={ev.datos.metaKcal} vacio="Registra tus comidas para ver tus calorías por día." /></div>
+          <div className="tarjeta"><GraficoBarras titulo="Proteína, últimos 14 días" puntos={ev.datos.proteina} unidad="g" meta={ev.datos.metaProteina} vacio="Registra tus comidas para ver tu proteína por día." /></div>
+          <div className="tarjeta"><GraficoBarras titulo="Entrenos por semana" puntos={ev.datos.entrenos} unidad="sesiones" meta={ev.datos.metaEntrenos} etiquetaMeta="Plan" vacio="Marca tus sesiones en Entrenar para ver tu constancia." color="var(--c-entreno)" porSemana /></div>
+          <div className="tarjeta"><GraficoBarras titulo="Sueño, últimos 14 días" puntos={ev.datos.sueno} unidad="h" decimales={1} meta={7} etiquetaMeta="Mínimo" vacio="Registra tu sueño en Hoy para verlo aquí." color="var(--c-tintaSuave)" /></div>
+        </section>
+      )}
       <AvisoAccion mensaje={p.errorAccion} alCerrar={p.limpiarError} />
       {p.estado === 'cargando' && <Cargando texto="Cargando tu progreso…" />}
       {p.estado === 'error' && <ErrorCarga mensaje={p.error ?? ''} alReintentar={p.recargar} />}

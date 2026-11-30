@@ -4,13 +4,14 @@ import type { Repositorio } from './repositorio';
 /** Junta los datos de los últimos 7 días que necesita el motor de reglas. */
 export async function cargarResumen(repo: Repositorio, perfil: Perfil, hoy: string): Promise<ResumenSemana> {
   const desde = sumarDias(hoy, -6);
-  const [comidas, sesiones, recuperacion, pesos] = await Promise.all([
+  const [comidas, sesiones, recuperacion, pesos, pref] = await Promise.all([
     repo.listarComidas(desde, hoy),
     repo.listarSesiones(desde, hoy),
     repo.listarRecuperacion(desde, hoy),
     repo.listarPesos(sumarDias(hoy, -14)),
+    repo.obtenerPreferencias(),
   ]);
-  return resumirSemana({ hoy, perfil, comidas, sesiones, recuperacion, pesos });
+  return resumirSemana({ hoy, perfil, comidas, sesiones, recuperacion, pesos, planAlimentacion: pref?.planAlimentacion, programa: pref?.programa });
 }
 
 export const PERFIL_INICIAL: Perfil = {

@@ -13,7 +13,12 @@ import {
   sumarDias,
   totalesDelDia,
   validarMedida,
+  PLANES_ALIMENTACION,
+  planPorId,
+  PREFERENCIAS_INICIALES,
+  recetasPermitidas,
   type CampoMedida,
+  type PlanAlimentacionId,
   type Momento,
   type PlanSemanal,
 } from '@nutri/core';
@@ -92,11 +97,14 @@ export function usePlanComidas() {
   const semana = inicioSemana(hoy);
   const [registrado, setRegistrado] = useState<string | null>(null);
   const r = useRecurso(async () => {
-    const [perfil, guardado] = await Promise.all([repo.obtenerPerfil(), repo.obtenerPlan(semana)]);
-    return { perfil, guardado };
+    const [perfil, guardado, pref] = await Promise.all([repo.obtenerPerfil(), repo.obtenerPlan(semana), repo.obtenerPreferencias()]);
+    return { perfil, guardado, pref };
   }, [repo, semana]);
 
-  const meta = useMemo(() => (r.datos?.perfil ? calcularPlan(r.datos.perfil) : null), [r.datos?.perfil]);
+  const pref = r.datos?.pref ?? null;
+  const tipo = planPorId(pref?.planAlimentacion ?? 'flexible');
+  const meta = useMemo(() => (r.datos?.perfil ? calcularPlan(r.datos.perfil, tipo.id) : null), [r.datos?.perfil, tipo.id]);
+  const permitidas = useMemo(() => (pref ? recetasPermitidas(pref) : RECETAS), [pref]);
   const guardado = r.datos?.guardado ?? null;
 
   const persistir = (nuevo: PlanGuardado) => {
@@ -105,9 +113,30 @@ export function usePlanComidas() {
     void accion.ejecutar(() => repo.guardarPlan(semana, nuevo), () => r.actualizar((x) => ({ ...x, guardado: previo })));
   };
 
+  const planNuevo = (t = tipo) => {
+    const m = r.datos?.perfil ? calcularPlan(r.datos.perfil, t.id) : null;
+    if (!m) return null;
+    return generarPlanSemanal({ kcal: m.kcalObjetivo, proteinaG: m.proteinaG }, { recetas: permitidas, comidasDia: pref?.comidasDia ?? t.comidasDia, preferencia: t.preferencia });
+  };
+
   const generar = () => {
-    if (!meta) return;
-    persistir({ plan: generarPlanSemanal({ kcal: meta.kcalObjetivo, proteinaG: meta.proteinaG }), comprados: [] });
+    const plan = planNuevo();
+    if (plan) persistir({ plan, comprados: [] });
+  };
+
+  /** Cambia el tipo de plan de alimentación y rearma la semana con él. */
+  const cambiarTipo = (id: PlanAlimentacionId) => {
+    const nuevoPref = { ...(pref ?? PREFERENCIAS_INICIALES), planAlimentacion: id };
+    const previo = r.datos;
+    const plan = planNuevo(planPorId(id));
+    r.actualizar((x) => ({ ...x, pref: nuevoPref, guardado: plan ? { plan, comprados: [] } : x.guardado }));
+    void accion.ejecutar(
+      async () => {
+        await repo.guardarPreferencias(nuevoPref);
+        if (plan) await repo.guardarPlan(semana, { plan, comprados: [] });
+      },
+      () => previo && r.actualizar(() => previo),
+    );
   };
 
   const cambiarReceta = (dia: number, momento: number, recetaId: string | null) => {
@@ -153,10 +182,14 @@ export function usePlanComidas() {
       ? guardado.plan.map((fila, d) => ({
           fecha: sumarDias(semana, d),
           totales: totalesDelDia(fila),
-          comidas: fila.map((c, m) => ({ momento: MOMENTOS_ORDEN[m] as Momento, celda: c, receta: recetaPorId(c?.receta) ?? null })),
+          comidas: fila.map((c, m) => ({ momento: (recetaPorId(c?.receta)?.momento ?? MOMENTOS_ORDEN[m] ?? 'snack') as Momento, celda: c, receta: recetaPorId(c?.receta) ?? null })),
         }))
       : null,
-    opciones: (momento: Momento) => RECETAS.filter((x) => x.momento === momento),
+    opciones: (momento: Momento) => permitidas.filter((x) => x.momento === momento),
+    tipo,
+    tipos: PLANES_ALIMENTACION,
+    cambiarTipo,
+    tienePreferencias: !!pref,
     lista: lista.map((x) => ({ ...x, comprado: guardado?.comprados.includes(x.clave) ?? false })),
     generar,
     cambiarReceta,

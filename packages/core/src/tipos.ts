@@ -3,7 +3,8 @@
 
 export type Sexo = 'm' | 'f';
 export type Plazo = 3 | 6;
-export type Ritmo = 'suave' | 'moderado' | 'agresivo';
+/** suave/moderado/agresivo = déficit; mantener = 0; volumen = superávit para ganar músculo. */
+export type Ritmo = 'suave' | 'moderado' | 'agresivo' | 'mantener' | 'volumen';
 export type Deporte = 'crossfit' | 'hyrox' | 'artes' | 'fuerza';
 export type Momento = 'desayuno' | 'almuerzo' | 'cena' | 'snack';
 export type EstadoSesion = 'pendiente' | 'hecha' | 'descanso';
@@ -78,4 +79,32 @@ export interface Mejora {
   id: string;
   area: AreaMejora;
   texto: string;
+}
+
+/* ─── Preferencias (cuestionario) ─── */
+
+export type Objetivo = 'definir' | 'bajar_grasa' | 'mantener' | 'ganar_musculo';
+export type Dieta = 'omnivora' | 'pescetariana' | 'vegetariana' | 'vegana';
+export type Restriccion = 'sin_lactosa' | 'sin_gluten' | 'sin_huevo' | 'sin_mariscos' | 'sin_frutos_secos';
+export type Nivel = 'principiante' | 'intermedio' | 'avanzado';
+export type Equipo = 'gimnasio' | 'basico' | 'sin_equipo';
+export type Lesion = 'rodilla' | 'espalda' | 'hombro';
+export type PlanAlimentacionId = 'equilibrado' | 'alta_proteina' | 'bajo_carbo' | 'vegetariano' | 'flexible' | 'ayuno_16_8';
+
+export interface Preferencias {
+  objetivo: Objetivo;
+  dieta: Dieta;
+  restricciones: Restriccion[];
+  comidasDia: 3 | 4 | 5;
+  tiempoCocina: 'rapido' | 'normal' | 'me_gusta';
+  hambre: 'poca' | 'normal' | 'mucha';
+  antojos: 'dulce' | 'salado' | 'ninguno';
+  nivel: Nivel;
+  equipo: Equipo;
+  lesiones: Lesion[];
+  minutosSesion: 30 | 45 | 60 | 75;
+  planAlimentacion: PlanAlimentacionId;
+  programa: string | null;
+  /** Fecha (YYYY-MM-DD) en que empezó el programa actual. */
+  programaInicio: string | null;
 }

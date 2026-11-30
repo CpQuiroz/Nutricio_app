@@ -1,4 +1,4 @@
-import type { Agua, CampoMedida, Comida, Medida, Mensaje, NuevaComida, Perfil, PlanSemanal, Recuperacion, RegistroPeso, Sesion } from '@nutri/core';
+import type { Agua, CampoMedida, Comida, Medida, Mensaje, NuevaComida, Perfil, PlanSemanal, Preferencias, Recuperacion, RegistroPeso, Sesion } from '@nutri/core';
 
 export interface FotoProgreso {
   id: string;
@@ -23,6 +23,10 @@ export interface PlanGuardado {
 export interface Repositorio {
   obtenerPerfil(): Promise<Perfil | null>;
   guardarPerfil(perfil: Perfil): Promise<void>;
+
+  /** Respuestas del cuestionario, plan de alimentación y programa elegidos. */
+  obtenerPreferencias(): Promise<Preferencias | null>;
+  guardarPreferencias(p: Preferencias): Promise<void>;
 
   listarPesos(desde: string): Promise<RegistroPeso[]>;
   /** Un registro por día: si ya hay uno en `fecha`, lo reemplaza. */

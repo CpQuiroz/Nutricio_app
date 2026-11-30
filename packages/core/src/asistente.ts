@@ -1,4 +1,4 @@
-import type { Comida, Mejora, Perfil, Recuperacion, RegistroPeso, Sesion } from './tipos';
+import type { Comida, Mejora, Perfil, PlanAlimentacionId, Recuperacion, RegistroPeso, Sesion } from './tipos';
 import { calcularPlan, contarDias, formatearNumero, sumarComidas, type Plan } from './nutricion';
 import { sumarDias } from './fechas';
 import { plantillaDelDia } from './rutinas';
@@ -15,6 +15,8 @@ export interface DatosSemana {
   sesiones: Sesion[];
   recuperacion: Recuperacion[];
   pesos: RegistroPeso[];
+  planAlimentacion?: PlanAlimentacionId;
+  programa?: string | null;
 }
 
 export interface ResumenSemana {
@@ -43,7 +45,7 @@ const promedio = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) 
 const redondear = (n: number | null, d = 0) => (n === null ? null : Math.round(n * 10 ** d) / 10 ** d);
 
 export function resumirSemana(d: DatosSemana): ResumenSemana {
-  const plan = calcularPlan(d.perfil);
+  const plan = calcularPlan(d.perfil, d.planAlimentacion);
   const desde = sumarDias(d.hoy, -6);
   const enRango = (f: string) => f >= desde && f <= d.hoy;
 
@@ -79,7 +81,7 @@ export function resumirSemana(d: DatosSemana): ResumenSemana {
     hoyComidas: hoyComidas.length,
     hoyKcal: hoyTot.kcal,
     hoyProteina: hoyTot.proteinaG,
-    hoyEntrenoPlanificado: plantillaDelDia(d.perfil.deporte, d.perfil.diasSemana, d.hoy) !== null,
+    hoyEntrenoPlanificado: plantillaDelDia(d.perfil.deporte, d.perfil.diasSemana, d.hoy, d.programa) !== null,
     hoyEstadoSesion: sesiones.find((s) => s.fecha === d.hoy)?.estado ?? null,
     hoySueno: rec.find((r) => r.fecha === d.hoy)?.suenoH ?? null,
   };

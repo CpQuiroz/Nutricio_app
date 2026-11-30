@@ -1,11 +1,15 @@
 import type { Deporte, SemanaBool } from './tipos';
 import { indiceSemana } from './fechas';
+import { PLANTILLAS_EXTRA } from './rutinas-extra';
+import { programaPorId } from './programas';
 
 export interface Ejercicio {
   nombre: string;
   objetivo: string;
   series: number;
   tecnica: string;
+  /** URL de un video elegido. Si no hay, se usa una búsqueda en YouTube. */
+  video?: string;
 }
 
 export interface Plantilla {
@@ -23,7 +27,7 @@ export const DEPORTES: { id: Deporte; nombre: string; resumen: string }[] = [
   { id: 'fuerza', nombre: 'Fuerza', resumen: 'Fuerza por patrón de movimiento + cardio suave.' },
 ];
 
-export const PLANTILLAS: Plantilla[] = [
+const PLANTILLAS_BASE: Plantilla[] = [
   {
     id: 'hyrox-fuerza-intervalos', deporte: 'hyrox', nombre: 'Fuerza + intervalos', minutos: 60,
     ejercicios: [
@@ -94,6 +98,13 @@ export const PLANTILLAS: Plantilla[] = [
   },
 ];
 
+export const PLANTILLAS: Plantilla[] = [...PLANTILLAS_BASE, ...PLANTILLAS_EXTRA];
+
+/** Video de técnica: el elegido para el ejercicio o una búsqueda en YouTube. */
+export function urlVideo(ej: Pick<Ejercicio, 'nombre' | 'video'>): string {
+  return ej.video ?? `https://www.youtube.com/results?search_query=${encodeURIComponent(`técnica ${ej.nombre}`)}`;
+}
+
 export function plantillaPorId(id: string): Plantilla | undefined {
   return PLANTILLAS.find((p) => p.id === id);
 }
@@ -103,10 +114,11 @@ export function plantillaPorId(id: string): Plantilla | undefined {
  * Rota entre las plantillas del deporte por orden del día de entreno en la semana.
  * Devuelve `null` si ese día no está planificado.
  */
-export function plantillaDelDia(deporte: Deporte, diasSemana: SemanaBool, fecha: string): Plantilla | null {
+export function plantillaDelDia(deporte: Deporte, diasSemana: SemanaBool, fecha: string, programaId?: string | null): Plantilla | null {
   const idx = indiceSemana(fecha);
   if (!diasSemana[idx]) return null;
-  const delDeporte = PLANTILLAS.filter((p) => p.deporte === deporte);
+  const programa = programaId ? programaPorId(programaId) : undefined;
+  const delDeporte = programa ? programa.sesiones.map((id) => plantillaPorId(id)).filter((p): p is Plantilla => !!p) : PLANTILLAS.filter((p) => p.deporte === deporte);
   const orden = diasSemana.slice(0, idx).filter(Boolean).length;
   return delDeporte[orden % delDeporte.length] ?? null;
 }

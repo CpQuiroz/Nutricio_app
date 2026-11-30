@@ -17,6 +17,9 @@ import {
   mejorasDelDia,
   calcularMarcas,
   esNuevaMarca,
+  planPorId,
+  programaPorId,
+  semanaDelPrograma,
   type Comida,
   type EstadoSesion,
   type Intencion,
@@ -42,7 +45,7 @@ export function useHoy() {
   const { repo, hoy } = useApp();
   const accion = useAccion();
   const r = useRecurso(async () => {
-    const perfil = await repo.obtenerPerfil();
+    const [perfil, pref] = await Promise.all([repo.obtenerPerfil(), repo.obtenerPreferencias()]);
     const [comidas, sesiones, recs, hechas] = await Promise.all([
       repo.listarComidas(hoy, hoy),
       repo.listarSesiones(hoy, hoy),
@@ -52,6 +55,7 @@ export function useHoy() {
     const resumen = perfil ? await cargarResumen(repo, perfil, hoy) : null;
     return {
       perfil,
+      pref,
       resumen,
       comidas,
       sesion: sesiones[0] ?? null,
@@ -63,9 +67,9 @@ export function useHoy() {
   const d = r.datos;
   const vm = useMemo(() => {
     if (!d?.perfil) return null;
-    const plan = calcularPlan(d.perfil);
+    const plan = calcularPlan(d.perfil, d.pref?.planAlimentacion);
     const tot = sumarComidas(d.comidas);
-    const plantilla = plantillaDelDia(d.perfil.deporte, d.perfil.diasSemana, hoy) ?? (d.sesion ? (plantillaPorId(d.sesion.plantillaId) ?? null) : null);
+    const plantilla = plantillaDelDia(d.perfil.deporte, d.perfil.diasSemana, hoy, d.pref?.programa) ?? (d.sesion ? (plantillaPorId(d.sesion.plantillaId) ?? null) : null);
     return {
       plan,
       totales: tot,
@@ -82,6 +86,8 @@ export function useHoy() {
       estadoSesion: d.sesion?.estado ?? ('pendiente' as EstadoSesion),
       mejoras: d.resumen ? mejorasDelDia(d.resumen).map((m, i) => ({ ...m, hecha: d.hechas[i] ?? false })) : [],
       recuperacion: d.recuperacion,
+      planAlimentacion: planPorId(d.pref?.planAlimentacion ?? 'flexible').nombre,
+      sinCuestionario: !d.pref,
     };
   }, [d, hoy]);
 
@@ -160,13 +166,14 @@ export function useObjetivo() {
   const [borrador, setBorrador] = useState<Perfil | null>(null);
   const [guardadoEn, setGuardadoEn] = useState<number | null>(null);
   const r = useRecurso(async () => {
-    const [perfil, pesos] = await Promise.all([repo.obtenerPerfil(), repo.listarPesos(sumarDias(hoy, -7 * 16))]);
+    const [perfil, pesos, pref] = await Promise.all([repo.obtenerPerfil(), repo.listarPesos(sumarDias(hoy, -7 * 16)), repo.obtenerPreferencias()]);
     setBorrador(perfil ?? PERFIL_INICIAL);
-    return { perfil, pesos };
+    return { perfil, pesos, pref };
   }, [repo, hoy]);
 
   const actual = borrador ?? r.datos?.perfil ?? PERFIL_INICIAL;
-  const plan = useMemo(() => calcularPlan(actual), [actual]);
+  const planId = r.datos?.pref?.planAlimentacion ?? 'flexible';
+  const plan = useMemo(() => calcularPlan(actual, planId), [actual, planId]);
   const errores = useMemo(() => validarPerfil(actual), [actual]);
   const guardado = r.datos?.perfil ?? null;
   const sucio = !guardado || JSON.stringify(guardado) !== JSON.stringify(actual);
@@ -186,7 +193,7 @@ export function useObjetivo() {
         const reg = await repo.guardarPeso(hoy, actual.pesoKg);
         pesos = [...pesos.filter((p) => p.fecha !== hoy), reg].sort((a, b) => a.fecha.localeCompare(b.fecha));
       }
-      r.actualizar(() => ({ perfil: actual, pesos }));
+      r.actualizar((x) => ({ ...x, perfil: actual, pesos }));
     });
     if (ok) setGuardadoEn(Date.now());
     return ok;
@@ -205,6 +212,8 @@ export function useObjetivo() {
     esNuevo: r.estado === 'listo' && !guardado,
     perfil: actual,
     plan,
+    planAlimentacion: planPorId(planId),
+    tieneCuestionario: !!r.datos?.pref,
     errores,
     sucio,
     guardando: accion.ocupado,
@@ -227,15 +236,15 @@ export function useEntrenar() {
   const [plantillaElegida, setPlantillaElegida] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<number>(-1);
   const r = useRecurso(async () => {
-    const [perfil, sesiones] = await Promise.all([repo.obtenerPerfil(), repo.listarSesiones(sumarDias(hoy, -27), hoy)]);
-    return { perfil, sesiones };
+    const [perfil, sesiones, pref] = await Promise.all([repo.obtenerPerfil(), repo.listarSesiones(sumarDias(hoy, -27), hoy), repo.obtenerPreferencias()]);
+    return { perfil, sesiones, pref };
   }, [repo, hoy]);
 
   const d = r.datos;
   const sesionHoy = d?.sesiones.find((s) => s.fecha === hoy) ?? null;
   const perfil = d?.perfil ?? null;
   const plantilla: Plantilla | null = perfil
-    ? (plantillaPorId(sesionHoy?.plantillaId ?? '') ?? plantillaPorId(plantillaElegida ?? '') ?? plantillaDelDia(perfil.deporte, perfil.diasSemana, hoy))
+    ? (plantillaPorId(sesionHoy?.plantillaId ?? '') ?? plantillaPorId(plantillaElegida ?? '') ?? plantillaDelDia(perfil.deporte, perfil.diasSemana, hoy, d?.pref?.programa))
     : null;
   const series = sesionHoy?.series.length ? sesionHoy.series : plantilla ? seriesVacias(plantilla) : [];
   const cargas: (number | null)[] = plantilla ? plantilla.ejercicios.map((_, i) => sesionHoy?.cargas?.[i] ?? null) : [];
@@ -294,7 +303,8 @@ export function useEntrenar() {
 
   const entrenarIgual = () => {
     if (!perfil) return;
-    setPlantillaElegida(PLANTILLAS.find((p) => p.deporte === perfil.deporte)?.id ?? null);
+    const prog = d?.pref?.programa ? programaPorId(d.pref.programa) : undefined;
+    setPlantillaElegida(prog?.sesiones[0] ?? PLANTILLAS.find((p) => p.deporte === perfil.deporte)?.id ?? null);
   };
 
   const historial = (d?.sesiones ?? [])
@@ -326,6 +336,11 @@ export function useEntrenar() {
     historial,
     cargas,
     cambiarCarga,
+    programa: d?.pref?.programa ? (programaPorId(d.pref.programa) ?? null) : null,
+    semanaPrograma: (() => {
+      const prog = d?.pref?.programa ? programaPorId(d.pref.programa) : undefined;
+      return prog ? semanaDelPrograma(d?.pref?.programaInicio ?? null, hoy, prog.semanas) : null;
+    })(),
     nuevaMarca: plantilla ? plantilla.ejercicios.map((ej, i) => (series[i]?.some(Boolean) ?? false) && esNuevaMarca(ej.nombre, cargas[i], previas)) : [],
     marcas: calcularMarcas(d?.sesiones ?? []),
     errorAccion: accion.error,

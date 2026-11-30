@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Comida, EstadoSesion, Medida, Momento, Perfil, PlanSemanal, Recuperacion, RegistroPeso, SemanaBool, Sesion } from '@nutri/core';
+import type { Comida, EstadoSesion, Medida, Momento, Perfil, PlanSemanal, Preferencias, Recuperacion, RegistroPeso, SemanaBool, Sesion } from '@nutri/core';
 import { ErrorDatos, nuevoId, type Repositorio } from './repositorio';
 
 const BUCKET = 'fotos-progreso';
@@ -67,6 +67,14 @@ export function crearRepositorioSupabase(sb: SupabaseClient): Repositorio {
         }),
         'guardar tu perfil',
       );
+    },
+
+    async obtenerPreferencias() {
+      const f = check(await sb.from('preferencias').select('datos').maybeSingle(), 'cargar tus preferencias') as Fila | null;
+      return f ? (f.datos as Preferencias) : null;
+    },
+    async guardarPreferencias(p) {
+      check(await sb.from('preferencias').upsert({ user_id: await uid(), datos: p, actualizado_en: new Date().toISOString() }), 'guardar tus preferencias');
     },
 
     async listarPesos(desde) {

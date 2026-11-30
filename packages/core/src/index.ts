@@ -8,3 +8,8 @@ export * from './recetas';
 export * from './progreso';
 export * as tema from './tema';
 export * from './privacidad';
+export * from './alimentos-base';
+export * from './planes';
+export * from './programas';
+export * from './consejos';
+export * from './cuestionario';
