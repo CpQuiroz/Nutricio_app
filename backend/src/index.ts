@@ -5,7 +5,7 @@ import { proveedorAnthropic } from './llm.js';
 const requerida = (k: string): string => {
   const v = process.env[k];
   if (!v) {
-    console.error(`Falta la variable de entorno ${k}. Revisa api/.env.example.`);
+    console.error(`Falta la variable de entorno ${k}. Revisa backend/.env.example.`);
     process.exit(1);
   }
   return v;

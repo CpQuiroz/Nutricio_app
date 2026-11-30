@@ -6,16 +6,16 @@
   "workspaces": [
     "packages/core",
     "packages/datos",
-    "api",
+    "backend",
     "web",
     "mobile"
   ],
   "scripts": {
-    "test": "npm run test -w packages/core -w packages/datos -w api -w web",
+    "test": "npm run test -w packages/core -w packages/datos -w backend -w web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "verificar": "npm run typecheck && npm test",
     "dev:web": "npm run dev -w web",
-    "dev:api": "npm run dev -w api",
+    "dev:backend": "npm run dev -w backend",
     "dev:mobile": "npm run start -w mobile"
   },
   "engines": {

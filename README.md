@@ -13,7 +13,7 @@ diseño: **Hoy, Mi objetivo, Entrenar, Comidas y Asistente**.
 |---|---|
 | `packages/core` | Lógica pura: cálculo nutricional, rutinas, motor de reglas del asistente, tokens de diseño. Con tests. |
 | `packages/datos` | Repositorio (Supabase o modo demo local), cliente del asistente y **controladores de pantalla** compartidos por web y móvil. Con tests. |
-| `api` | Express para Render: valida la sesión y responde al asistente. Con tests. |
+| `backend` | Express para Render: valida la sesión y responde al asistente. Con tests. |
 | `web` | Vite + React. Con tests. |
 | `mobile` | Expo SDK 57 / React Native 0.86. |
 | `supabase/migrations` | Esquema SQL con RLS por usuario. |
@@ -55,7 +55,7 @@ npm run dev:mobile
 5. Copia *Project URL* y *anon public key* (*Project Settings → API*) a:
    - `web/.env.local` (ver `web/.env.example`)
    - `mobile/.env` (ver `mobile/.env.example`)
-   - `api/.env` (ver `api/.env.example`)
+   - `backend/.env` (ver `backend/.env.example`)
 
 La anon key es pública por diseño; la seguridad la da RLS (cada fila solo la
 ve su dueño). **Nunca** uses la `service_role` key en web, móvil ni en esta API.
@@ -63,7 +63,7 @@ ve su dueño). **Nunca** uses la `service_role` key en web, móvil ni en esta AP
 ## API del asistente (Render)
 
 ```bash
-npm run dev:api
+npm run dev:backend
 ```
 
 Por defecto responde con el **motor de reglas** (gratis): 3 mejoras del día,
@@ -101,7 +101,7 @@ Build local (sin EAS). Antes de cada build sube `version` y
 npm run verificar
 ```
 
-Corre typecheck de todos los paquetes y los tests (core 79, datos 26, api 8,
+Corre typecheck de todos los paquetes y los tests (core 79, datos 26, backend 8,
 web 28). El mismo chequeo corre en GitHub Actions (`.github/workflows/verificar.yml`). Para revisar que Metro compila la app móvil:
 
 ```bash
@@ -130,7 +130,7 @@ Ejercita ingreso, todas las tablas, Storage privado, el asistente en Render y el
 borrado de cuenta, con el mismo código de la app. Usa una cuenta de prueba:
 
 ```bash
-cd api && SUPABASE_URL=... SUPABASE_ANON_KEY=... API_URL=https://nutri-api-79n4.onrender.com E2E_CORREO=... E2E_CLAVE=... E2E_BORRAR_CUENTA=1 npm run humo
+cd backend && SUPABASE_URL=... SUPABASE_ANON_KEY=... API_URL=https://nutri-api-79n4.onrender.com E2E_CORREO=... E2E_CLAVE=... E2E_BORRAR_CUENTA=1 npm run humo
 ```
 
 ## Cálculo nutricional

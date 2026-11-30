@@ -5,8 +5,8 @@ services:
     name: nutri-api
     runtime: node
     plan: starter
-    buildCommand: npm ci --workspace @nutri/api --workspace @nutri/core --include-workspace-root
-    startCommand: npm run start --workspace @nutri/api
+    buildCommand: npm ci --workspace @nutri/backend --workspace @nutri/core --include-workspace-root
+    startCommand: npm run start --workspace @nutri/backend
     healthCheckPath: /salud
     autoDeploy: true
     envVars:

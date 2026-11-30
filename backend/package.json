@@ -1,5 +1,5 @@
 {
-  "name": "@nutri/api",
+  "name": "@nutri/backend",
   "version": "0.1.0",
   "private": true,
   "description": "Backend del asistente (Express). Se despliega en Render.",
