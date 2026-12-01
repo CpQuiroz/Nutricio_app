@@ -1,0 +1,64 @@
+# Compila el APK de Android y lo deja como artefacto descargable (Actions → apk →
+# última ejecución → Artifacts). Se lanza a mano desde la pestaña Actions o al
+# cambiar la app móvil en main. Firmado con la clave de prueba: sirve para
+# instalar directo en un teléfono, no para Google Play.
+name: apk
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mobile/**', 'packages/**', '.github/workflows/apk.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Valores públicos por diseño (URL y clave publishable; la seguridad la da RLS).
+      EXPO_PUBLIC_SUPABASE_URL: https://ebqwniergdsiydlcjhik.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_6abVBkwz-5CpHQjK7Fkghw_Y9zkPvW2
+      EXPO_PUBLIC_API_URL: https://nutri-api-trtc.onrender.com
+      EXPO_PUBLIC_WEB_URL: https://nutri-web-grqc.onrender.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run auditar
+      - name: Generar proyecto Android
+        working-directory: mobile
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: '1'
+      - name: Compilar APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Nombre y huella del APK
+        run: |
+          V=$(node -p "require('./mobile/app.json').expo.version")
+          mv mobile/android/app/build/outputs/apk/release/app-release.apk "Nutricion-$V.apk"
+          sha256sum "Nutricion-$V.apk" | tee "Nutricion-$V.apk.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Nutricion-apk
+          path: |
+            Nutricion-*.apk
+            Nutricion-*.apk.sha256
+          retention-days: 30
+          compression-level: 0
