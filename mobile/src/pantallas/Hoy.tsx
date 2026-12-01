@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { fechaLarga, formatearNumero, type EstadoSesion } from '@nutri/core';
 import { useApp, useHoy } from '@nutri/datos';
+import { AvisoRevision } from '../componentes/RevisionSemanal';
 import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, CONDENSADA, Enlace, ErrorCarga, s, Segmentado, SinPerfil, Stepper, T, useIr } from '../ui';
 
 const ESTADO: Record<EstadoSesion, string> = { pendiente: 'Pendiente', hecha: 'Hecho', descanso: 'Descansaste' };
@@ -36,6 +37,7 @@ export function Hoy() {
 
       {vm && (
         <>
+          <AvisoRevision />
           {vm.sinCuestionario && (
             <View style={s.tarjeta}>
               <T estilo={s.seccionTitulo}>Personaliza tu plan</T>

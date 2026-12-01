@@ -1,3 +1,4 @@
+import type { AjusteGasto } from './nutricion';
 // Tipos de dominio compartidos por web, móvil y API.
 // Las fechas de calendario son strings `YYYY-MM-DD` en hora local del usuario.
 
@@ -107,4 +108,8 @@ export interface Preferencias {
   programa: string | null;
   /** Fecha (YYYY-MM-DD) en que empezó el programa actual. */
   programaInicio: string | null;
+  /** Gasto medido aceptado en la revisión semanal (null = usar la fórmula). */
+  ajuste?: AjusteGasto | null;
+  /** Última revisión semanal vista (aceptada o mantenida), YYYY-MM-DD. */
+  ultimaRevision?: string | null;
 }

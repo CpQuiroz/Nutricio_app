@@ -11,7 +11,7 @@ export async function cargarResumen(repo: Repositorio, perfil: Perfil, hoy: stri
     repo.listarPesos(sumarDias(hoy, -14)),
     repo.obtenerPreferencias(),
   ]);
-  return resumirSemana({ hoy, perfil, comidas, sesiones, recuperacion, pesos, planAlimentacion: pref?.planAlimentacion, programa: pref?.programa });
+  return resumirSemana({ hoy, perfil, comidas, sesiones, recuperacion, pesos, planAlimentacion: pref?.planAlimentacion, ajuste: pref?.ajuste ?? null, programa: pref?.programa });
 }
 
 export const PERFIL_INICIAL: Perfil = {

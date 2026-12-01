@@ -7,3 +7,4 @@ export * from './react';
 export * from './pantallas';
 export * from './pantallas-extra';
 export * from './pantallas-v3';
+export * from './pantallas-adaptativo';

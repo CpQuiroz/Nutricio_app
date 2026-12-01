@@ -67,7 +67,7 @@ export function useHoy() {
   const d = r.datos;
   const vm = useMemo(() => {
     if (!d?.perfil) return null;
-    const plan = calcularPlan(d.perfil, d.pref?.planAlimentacion);
+    const plan = calcularPlan(d.perfil, d.pref?.planAlimentacion, d.pref?.ajuste ?? null);
     const tot = sumarComidas(d.comidas);
     const plantilla = plantillaDelDia(d.perfil.deporte, d.perfil.diasSemana, hoy, d.pref?.programa) ?? (d.sesion ? (plantillaPorId(d.sesion.plantillaId) ?? null) : null);
     return {
@@ -173,7 +173,8 @@ export function useObjetivo() {
 
   const actual = borrador ?? r.datos?.perfil ?? PERFIL_INICIAL;
   const planId = r.datos?.pref?.planAlimentacion ?? 'flexible';
-  const plan = useMemo(() => calcularPlan(actual, planId), [actual, planId]);
+  const ajuste = r.datos?.pref?.ajuste ?? null;
+  const plan = useMemo(() => calcularPlan(actual, planId, ajuste), [actual, planId, ajuste]);
   const errores = useMemo(() => validarPerfil(actual), [actual]);
   const guardado = r.datos?.perfil ?? null;
   const sucio = !guardado || JSON.stringify(guardado) !== JSON.stringify(actual);
@@ -394,12 +395,12 @@ export function useComidas() {
   const { repo, hoy } = useApp();
   const accion = useAccion();
   const r = useRecurso(async () => {
-    const [perfil, comidas, agua] = await Promise.all([repo.obtenerPerfil(), repo.listarComidas(hoy, hoy), repo.obtenerAgua(hoy)]);
-    return { perfil, comidas, agua };
+    const [perfil, comidas, agua, pref] = await Promise.all([repo.obtenerPerfil(), repo.listarComidas(hoy, hoy), repo.obtenerAgua(hoy), repo.obtenerPreferencias()]);
+    return { perfil, comidas, agua, pref };
   }, [repo, hoy]);
 
   const d = r.datos;
-  const plan = d?.perfil ? calcularPlan(d.perfil) : null;
+  const plan = d?.perfil ? calcularPlan(d.perfil, d.pref?.planAlimentacion, d.pref?.ajuste ?? null) : null;
   const tot = sumarComidas(d?.comidas ?? []);
   const secciones = MOMENTOS.map((m) => {
     const items = (d?.comidas ?? []).filter((c) => c.momento === m.id);

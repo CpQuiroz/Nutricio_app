@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { fechaLarga, formatearNumero, type EstadoSesion } from '@nutri/core';
 import { useApp, useHoy } from '@nutri/datos';
+import { AvisoRevision } from '../componentes/RevisionSemanal';
 import { AvisoAccion, Barra, Cabecera, Cargando, ErrorCarga, Segmentado, SinPerfil, Stepper } from '../componentes/comunes';
 
 const ETIQUETA_ESTADO: Record<EstadoSesion, string> = { pendiente: 'Pendiente', hecha: 'Hecho', descanso: 'Descansaste' };
@@ -27,6 +28,7 @@ export function Hoy() {
 
       {vm && (
         <>
+          <AvisoRevision />
           {vm.sinCuestionario && (
             <section className="tarjeta">
               <h2 className="seccion-titulo">Personaliza tu plan</h2>

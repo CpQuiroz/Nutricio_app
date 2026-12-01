@@ -55,6 +55,12 @@ Segunda tanda (también sin pestañas nuevas, como subpantallas):
 | **Marcas personales** | Entrenar | Carga por ejercicio; marca = mejor carga con al menos una serie hecha. |
 | **Cuenta** | Mi objetivo → Cuenta | Exportar datos (derecho de acceso) y borrar la cuenta desde la app (exigido por App Store y Google Play). El borrado usa `borrar_mi_cuenta()` (security definer), sin `service_role`. |
 
+Tercera tanda — funciones que otras apps cobran, gratis en Nutri:
+
+| Sección | Dónde | Motivo |
+|---|---|---|
+| **Plan adaptativo** (gasto real + revisión semanal) | Mi objetivo → "Tu gasto real"; aviso en Hoy | La fórmula Mifflin-St Jeor tiene error individual de ±10 % o más. Con 21 días de comidas y la tendencia del peso se estima el gasto real (`packages/core/src/adaptativo.ts`) y se propone ajustar la meta una vez por semana; la persona acepta o mantiene. El ajuste se guarda en `preferencias.datos.ajuste` (jsonb, sin migración) y se aplica en todas las pantallas vía `calcularPlan(perfil, plan, ajuste)`. Límites: sin datos suficientes o con resultados implausibles no propone nada; máximo ±250 kcal por semana; el gasto usado queda entre 0,7 y 1,4 veces la fórmula; siguen el mínimo de 1.500/1.200 kcal y el déficit ≤ 25 %. |
+
 ## Sistema de diseño
 
 Tokens en `packages/core/src/tema.ts` (web los vuelca a variables CSS).

@@ -28,7 +28,22 @@ export const LIMITES = {
   diasEntreno: { min: 0, max: 7 },
 } as const;
 
-export type CodigoAviso = 'piso_kcal' | 'deficit_excesivo' | 'menor_de_edad';
+export type CodigoAviso = 'piso_kcal' | 'deficit_excesivo' | 'menor_de_edad' | 'gasto_medido_distinto';
+
+/**
+ * Gasto medido con tus datos reales (ver adaptativo.ts), aceptado en una
+ * revisión semanal. Se guarda junto al gasto de la fórmula de ese momento para
+ * escalarlo si después cambian tu peso o tus días de entreno.
+ */
+export interface AjusteGasto {
+  gasto: number;
+  gastoFormula: number;
+  /** Fecha (YYYY-MM-DD) en que se aceptó. */
+  fecha: string;
+}
+
+/** Factor máximo entre el gasto medido y el de la fórmula que se acepta usar. */
+export const AJUSTE_FACTOR = { min: 0.7, max: 1.4 } as const;
 
 export interface Aviso {
   codigo: CodigoAviso;
@@ -38,7 +53,11 @@ export interface Aviso {
 export interface Plan {
   tmb: number;
   factorActividad: number;
+  /** Gasto usado para el plan: el medido (si hay ajuste) o el de la fórmula. */
   gasto: number;
+  /** Gasto según la fórmula Mifflin-St Jeor × actividad. */
+  gastoFormula: number;
+  fuenteGasto: 'formula' | 'medido';
   deficitPedido: number;
   deficitAplicado: number;
   kcalObjetivo: number;
@@ -70,14 +89,28 @@ export function ritmoPorDefecto(plazo: Plazo): Ritmo {
 
 const redondear10 = (n: number) => Math.round(n / 10) * 10;
 
-export function calcularPlan(perfil: Perfil, planAlimentacion: PlanAlimentacionId = 'flexible'): Plan {
+/** Gasto medido escalado al perfil actual, acotado a ±AJUSTE_FACTOR de la fórmula. */
+export function gastoAjustado(ajuste: AjusteGasto, gastoFormulaActual: number): number {
+  const escalado = ajuste.gastoFormula > 0 ? (ajuste.gasto * gastoFormulaActual) / ajuste.gastoFormula : gastoFormulaActual;
+  return Math.min(gastoFormulaActual * AJUSTE_FACTOR.max, Math.max(gastoFormulaActual * AJUSTE_FACTOR.min, escalado));
+}
+
+export function calcularPlan(perfil: Perfil, planAlimentacion: PlanAlimentacionId = 'flexible', ajuste: AjusteGasto | null = null): Plan {
   const tmb = tasaMetabolicaBasal(perfil.pesoKg, perfil.alturaCm, perfil.edad, perfil.sexo);
   const factor = factorActividad(contarDias(perfil.diasSemana));
-  const gasto = tmb * factor;
+  const gastoFormula = tmb * factor;
+  const gasto = ajuste ? gastoAjustado(ajuste, gastoFormula) : gastoFormula;
   const piso = PISO_KCAL[perfil.sexo];
   const deficitPedido = DEFICIT_POR_RITMO[perfil.ritmo];
   const deficitMax = Math.round(gasto * DEFICIT_MAX_FRACCION);
   const avisos: Aviso[] = [];
+
+  if (ajuste && Math.abs(gasto - gastoFormula) / gastoFormula > 0.15) {
+    avisos.push({
+      codigo: 'gasto_medido_distinto',
+      texto: `Tu gasto medido (${formatearNumero(Math.round(gasto))} kcal) difiere más de un 15 % del estimado por fórmula. Puede ser normal, pero si notas cansancio, cambios de apetito o no hay una razón clara, consulta a un profesional de la salud.`,
+    });
+  }
 
   let deficit = deficitPedido;
   if (deficit > 0 && deficit > deficitMax) {
@@ -115,6 +148,8 @@ export function calcularPlan(perfil: Perfil, planAlimentacion: PlanAlimentacionI
     tmb: Math.round(tmb),
     factorActividad: Math.round(factor * 1000) / 1000,
     gasto: Math.round(gasto),
+    gastoFormula: Math.round(gastoFormula),
+    fuenteGasto: ajuste ? 'medido' : 'formula',
     deficitPedido,
     deficitAplicado,
     kcalObjetivo: kcal,

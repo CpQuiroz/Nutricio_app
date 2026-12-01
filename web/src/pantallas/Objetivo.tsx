@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { DEPORTES, fechaCorta, formatearNumero, LIMITES, type Perfil, type Ritmo } from '@nutri/core';
 import { useApp, useObjetivo } from '@nutri/datos';
+import { RevisionSemanal } from '../componentes/RevisionSemanal';
 import { AvisoAccion, Cabecera, Cargando, ErrorCarga, Segmentado, Stepper } from '../componentes/comunes';
 import { Confirmar } from '../componentes/Confirmar';
 import { GraficoPeso } from '../componentes/GraficoPeso';
@@ -58,7 +59,9 @@ export function Objetivo() {
           <div><div className="etq" style={{ fontSize: 12, lineHeight: '16px' }}>{plan.perdidaEstimadaKg < 0 ? 'Peso estimado' : 'Grasa estimada'}</div><div className="dato">{plan.perdidaEstimadaKg < 0 ? '+' : plan.perdidaEstimadaKg > 0 ? '−' : ''}{formatearNumero(Math.abs(plan.perdidaEstimadaKg), 1)} kg</div></div>
         </div>
         <span className="etq" style={{ fontSize: 12, lineHeight: '16px' }}>
-          Gasto estimado {formatearNumero(plan.gasto)} kcal (Mifflin-St Jeor + {p.diasSemana.filter(Boolean).length} días de entreno). Carbos {plan.carbosG} g · grasas {plan.grasasG} g.
+          {plan.fuenteGasto === 'medido'
+            ? <>Gasto medido con tus datos {formatearNumero(plan.gasto)} kcal (fórmula: {formatearNumero(plan.gastoFormula)} kcal).</>
+            : <>Gasto estimado {formatearNumero(plan.gasto)} kcal (Mifflin-St Jeor + {p.diasSemana.filter(Boolean).length} días de entreno).</>} Carbos {plan.carbosG} g · grasas {plan.grasasG} g.
         </span>
         {plan.avisos.map((a) => (
           <p key={a.codigo} role="status" className="aviso-oscuro">{a.texto}</p>
@@ -161,6 +164,8 @@ export function Objetivo() {
         )}
         <p className="meta">Cada vez que guardas un peso distinto, queda registrado con la fecha de hoy.</p>
       </section>
+
+      {!o.esNuevo && <RevisionSemanal alCambiar={o.recargar} />}
 
       <a href="#/progreso" className="btn btn-ancho">Ver evolución, medidas y fotos</a>
       <a href="#/cuestionario" className="btn btn-borde-nutricion btn-ancho">{o.tieneCuestionario ? 'Responder el cuestionario de nuevo' : 'Responder el cuestionario'}</a>

@@ -89,7 +89,7 @@ export function useCuestionario() {
   const planId = planElegido ?? planes[0]?.item.id ?? 'flexible';
   const programaId = programaElegido === undefined ? (programas[0]?.item.id ?? null) : programaElegido;
   const vista = resp ? aplicarCuestionario(resp, planId, programaId, hoy) : null;
-  const metas = vista ? calcularPlan(vista.perfil, planId) : null;
+  const metas = vista ? calcularPlan(vista.perfil, planId, vista.preferencias.ajuste ?? null) : null;
 
   const guardar = async () => {
     if (!vista || Object.keys(errores).length) return false;
@@ -97,7 +97,7 @@ export function useCuestionario() {
       await repo.guardarPerfil(vista.perfil);
       await repo.guardarPreferencias(vista.preferencias);
       if (!r.datos?.perfil || r.datos.perfil.pesoKg !== vista.perfil.pesoKg) await repo.guardarPeso(hoy, vista.perfil.pesoKg);
-      const m = calcularPlan(vista.perfil, planId);
+      const m = calcularPlan(vista.perfil, planId, vista.preferencias.ajuste ?? null);
       const tipo = planPorId(planId);
       const plan = generarPlanSemanal({ kcal: m.kcalObjetivo, proteinaG: m.proteinaG }, { recetas: recetasPermitidas(vista.preferencias), comidasDia: vista.preferencias.comidasDia, preferencia: tipo.preferencia });
       await repo.guardarPlan(inicioSemana(hoy), { plan, comprados: [] });
@@ -236,7 +236,7 @@ export function useEvolucion() {
       repo.obtenerPerfil(), repo.obtenerPreferencias(), repo.listarPesos(sumarDias(hoy, -7 * 16)), repo.listarMedidas(),
       repo.listarComidas(desde14, hoy), repo.listarSesiones(sumarDias(inicioSemana(hoy), -7 * 7), hoy), repo.listarRecuperacion(desde14, hoy),
     ]);
-    const plan = perfil ? calcularPlan(perfil, pref?.planAlimentacion) : null;
+    const plan = perfil ? calcularPlan(perfil, pref?.planAlimentacion, pref?.ajuste ?? null) : null;
     const dias = Array.from({ length: 14 }, (_, k) => sumarDias(desde14, k));
     const porDia = dias.map((f) => ({ fecha: f, tot: sumarComidas(comidas.filter((c) => c.fecha === f)) }));
     const semanas = Array.from({ length: 8 }, (_, k) => sumarDias(inicioSemana(hoy), -7 * (7 - k)));

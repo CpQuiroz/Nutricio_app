@@ -109,8 +109,8 @@ Regla del proyecto: **cero vulnerabilidades** (ninguna severidad). `npm run audi
 npm run verificar
 ```
 
-Corre typecheck de todos los paquetes y los tests (core 79, datos 26, backend 8,
-web 28). El mismo chequeo corre en GitHub Actions (`.github/workflows/verificar.yml`). Para revisar que Metro compila la app móvil:
+Corre typecheck de todos los paquetes y los tests (core 98, datos 29, backend 10,
+web 30). El mismo chequeo corre en GitHub Actions (`.github/workflows/verificar.yml`). Para revisar que Metro compila la app móvil:
 
 ```bash
 cd mobile && npx expo export --platform android
@@ -119,7 +119,7 @@ cd mobile && npx expo export --platform android
 ## Qué incluye
 
 - **Hoy**: marcador de calorías y entreno, macros, estado de la sesión, recuperación (sueño, pasos, energía) y 3 mejoras diarias.
-- **Mi objetivo**: datos, plazo, ritmo, deporte y días; plan calculado al instante; historial de peso. Subpantallas **Progreso** (medidas y fotos privadas) y **Cuenta** (exportar datos, borrar cuenta, cerrar sesión, privacidad).
+- **Mi objetivo**: datos, plazo, ritmo, deporte y días; plan calculado al instante; historial de peso. **Tu gasto real** (plan adaptativo): estima cuánto gastas de verdad con tus comidas y la tendencia de tu peso, y una vez por semana propone ajustar la meta. Subpantallas **Progreso** (medidas y fotos privadas) y **Cuenta** (exportar datos, borrar cuenta, cerrar sesión, privacidad).
 - **Entrenar**: semana, sesión del día por deporte, series, carga por ejercicio, **marcas personales** e historial.
 - **Comidas**: registro por momento con alimentos frecuentes, agua y proteína. Subpantalla **Plan de comidas** semanal ajustado a tu meta, con **lista de compras**.
 - **Asistente**: reporte semanal, mejoras, preguntas rápidas y abiertas; nunca da consejo médico. Subpantalla **Consejos** personalizados de alimentación, salud, descanso y estado físico.
@@ -149,5 +149,16 @@ cd backend && SUPABASE_URL=... SUPABASE_ANON_KEY=... API_URL=https://nutri-api-t
 - **Mínimo seguro**: 1.500 kcal hombres, 1.200 mujeres. Si se activa (o se recorta el déficit) la app lo avisa y sugiere consultar a un profesional.
 - **Proteína** 2 g/kg, **grasas** 0,8 g/kg, **carbohidratos** el resto.
 - **Pérdida estimada**: déficit × 7 × semanas / 7.700.
+
+### Plan adaptativo (gasto real)
+
+- **Peso de tendencia**: media móvil exponencial (α = 0,1 por día; si hay días sin pesaje, el siguiente pesaje pesa 1 − 0,9^días).
+- **Gasto real** = ingesta promedio − (cambio de la tendencia × 7.700) / días, con los últimos 21 días (sin contar hoy).
+- **Requisitos**: al menos 10 días con comidas completas (≥ 900 kcal en hombres, ≥ 800 en mujeres) y 3 pesajes repartidos en 10 días o más. Si no se cumplen, o el resultado se aleja más de −35 % / +50 % de la fórmula, no se propone nada y se explica por qué.
+- **Confianza**: el resultado se mezcla con la fórmula según cuántos días y pesajes hay.
+- **Revisión semanal**: propone el cambio solo si es de 50 kcal o más, máximo 250 kcal por semana. La persona acepta o mantiene. El gasto usado queda entre 0,7 y 1,4 veces la fórmula y se escala si cambian el peso o los días de entreno.
+- Siempre se aplican el mínimo seguro y el déficit máximo del 25 %.
+
+Detalle y casos en `packages/core/src/adaptativo.ts` y sus tests.
 
 Detalle y casos en `packages/core/src/nutricion.ts` y sus tests.

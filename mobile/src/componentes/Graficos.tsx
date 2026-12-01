@@ -107,3 +107,35 @@ export function GraficoBarras({ titulo, puntos, unidad, decimales = 0, meta, eti
     </Marco>
   );
 }
+
+export interface PuntoPesaje { fecha: string; pesoKg: number | null; tendencia: number }
+
+/** Pesajes (puntos claros) y tendencia suavizada (línea). */
+export function GraficoTendencia({ titulo, serie, vacio }: { titulo: string; serie: PuntoPesaje[]; vacio: string }) {
+  const pesajes = serie.filter((p) => p.pesoKg !== null);
+  if (pesajes.length < 2) return <Vacio titulo={titulo} texto={vacio} />;
+  const vals = serie.flatMap((p) => [p.tendencia, ...(p.pesoKg === null ? [] : [p.pesoKg])]);
+  const pad = Math.max(0.5, (Math.max(...vals) - Math.min(...vals)) * 0.15);
+  const min = Math.min(...vals) - pad;
+  const max = Math.max(...vals) + pad;
+  const x = (i: number) => M.izq + (i * (W - M.izq - M.der)) / Math.max(1, serie.length - 1);
+  const y = (v: number) => M.arr + ((max - v) * (H - M.arr - M.aba)) / (max - min);
+  const p0 = serie[0]!;
+  const pn = serie.at(-1)!;
+  const cambio = Math.round((pn.tendencia - p0.tendencia) * 10) / 10;
+  return (
+    <Marco titulo={titulo} derecha={`tendencia ${cambio === 0 ? 'estable' : `${cambio < 0 ? '−' : '+'}${formatearNumero(Math.abs(cambio), 1)} kg`}`}
+      resumen={`${titulo}: tendencia de ${formatearNumero(p0.tendencia, 1)} a ${formatearNumero(pn.tendencia, 1)} kg`}
+      puntos={pesajes.map((p) => ({ fecha: p.fecha, valor: p.pesoKg! }))} unidad="kg" decimales={1}>
+      <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
+        {[min, (min + max) / 2, max].map((v) => <Line key={v} x1={M.izq} x2={W - M.der} y1={y(v)} y2={y(v)} stroke={c.separador} strokeWidth={1} />)}
+        {[min, max].map((v) => <SvgText key={`t${v}`} x={M.izq - 4} y={y(v) + 4} fontSize={10} textAnchor="end" fill={c.tintaSuave}>{formatearNumero(v, 1)}</SvgText>)}
+        <SvgText x={M.izq} y={H - 4} fontSize={10} fill={c.tintaSuave}>{fechaCorta(p0.fecha)}</SvgText>
+        <SvgText x={W - M.der} y={H - 4} fontSize={10} textAnchor="end" fill={c.tintaSuave}>{fechaCorta(pn.fecha)}</SvgText>
+        {serie.map((p, i) => (p.pesoKg === null ? null : <Circle key={p.fecha} cx={x(i)} cy={y(p.pesoKg)} r={3} fill={c.tintaSuave} opacity={0.55} />))}
+        <Polyline points={serie.map((p, i) => `${x(i)},${y(p.tendencia)}`).join(' ')} fill="none" stroke={c.nutricion} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+      </Svg>
+      <T estilo={s.meta}>Puntos: tus pesajes. Línea: tendencia suavizada, sin los cambios de agua y sal del día a día.</T>
+    </Marco>
+  );
+}

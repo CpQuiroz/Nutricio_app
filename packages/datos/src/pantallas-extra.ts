@@ -103,7 +103,7 @@ export function usePlanComidas() {
 
   const pref = r.datos?.pref ?? null;
   const tipo = planPorId(pref?.planAlimentacion ?? 'flexible');
-  const meta = useMemo(() => (r.datos?.perfil ? calcularPlan(r.datos.perfil, tipo.id) : null), [r.datos?.perfil, tipo.id]);
+  const meta = useMemo(() => (r.datos?.perfil ? calcularPlan(r.datos.perfil, tipo.id, pref?.ajuste ?? null) : null), [r.datos?.perfil, tipo.id, pref?.ajuste]);
   const permitidas = useMemo(() => (pref ? recetasPermitidas(pref) : RECETAS), [pref]);
   const guardado = r.datos?.guardado ?? null;
 
@@ -114,7 +114,7 @@ export function usePlanComidas() {
   };
 
   const planNuevo = (t = tipo) => {
-    const m = r.datos?.perfil ? calcularPlan(r.datos.perfil, t.id) : null;
+    const m = r.datos?.perfil ? calcularPlan(r.datos.perfil, t.id, pref?.ajuste ?? null) : null;
     if (!m) return null;
     return generarPlanSemanal({ kcal: m.kcalObjetivo, proteinaG: m.proteinaG }, { recetas: permitidas, comidasDia: pref?.comidasDia ?? t.comidasDia, preferencia: t.preferencia });
   };

@@ -1,5 +1,5 @@
 import type { Comida, Mejora, Perfil, PlanAlimentacionId, Recuperacion, RegistroPeso, Sesion } from './tipos';
-import { calcularPlan, contarDias, formatearNumero, sumarComidas, type Plan } from './nutricion';
+import { calcularPlan, contarDias, formatearNumero, sumarComidas, type AjusteGasto, type Plan } from './nutricion';
 import { sumarDias } from './fechas';
 import { plantillaDelDia } from './rutinas';
 
@@ -16,6 +16,8 @@ export interface DatosSemana {
   recuperacion: Recuperacion[];
   pesos: RegistroPeso[];
   planAlimentacion?: PlanAlimentacionId;
+  /** Gasto medido aceptado en la revisión semanal. */
+  ajuste?: AjusteGasto | null;
   programa?: string | null;
 }
 
@@ -45,7 +47,7 @@ const promedio = (xs: number[]): number | null => (xs.length ? xs.reduce((a, b) 
 const redondear = (n: number | null, d = 0) => (n === null ? null : Math.round(n * 10 ** d) / 10 ** d);
 
 export function resumirSemana(d: DatosSemana): ResumenSemana {
-  const plan = calcularPlan(d.perfil, d.planAlimentacion);
+  const plan = calcularPlan(d.perfil, d.planAlimentacion, d.ajuste ?? null);
   const desde = sumarDias(d.hoy, -6);
   const enRango = (f: string) => f >= desde && f <= d.hoy;
 

@@ -4,6 +4,7 @@ import Svg, { Circle, Polyline } from 'react-native-svg';
 import { X } from 'lucide-react-native';
 import { DEPORTES, fechaCorta, formatearNumero, LIMITES, type Perfil, type Ritmo } from '@nutri/core';
 import { useApp, useObjetivo, type PuntoTendencia } from '@nutri/datos';
+import { RevisionSemanal } from '../componentes/RevisionSemanal';
 import { AvisoAccion, Boton, BotonIcono, Cabecera, Cargando, color as c, CONDENSADA, Confirmar, Enlace, ErrorCarga, s, Segmentado, Stepper, T, useIr } from '../ui';
 
 type CampoNum = 'pesoKg' | 'alturaCm' | 'edad';
@@ -53,7 +54,7 @@ export function Objetivo() {
           <View style={{ flex: 1 }}><Text style={etq}>{plan.deficitAplicado < 0 ? 'Superávit' : 'Déficit'}</Text><Text style={dato}>{Math.abs(plan.deficitAplicado)} kcal</Text></View>
           <View style={{ flex: 1 }}><Text style={etq}>{plan.perdidaEstimadaKg < 0 ? 'Peso estimado' : 'Grasa estimada'}</Text><Text style={dato}>{plan.perdidaEstimadaKg < 0 ? '+' : plan.perdidaEstimadaKg > 0 ? '−' : ''}{formatearNumero(Math.abs(plan.perdidaEstimadaKg), 1)} kg</Text></View>
         </View>
-        <Text style={etq}>Gasto estimado {formatearNumero(plan.gasto)} kcal (Mifflin-St Jeor + {p.diasSemana.filter(Boolean).length} días de entreno). Carbos {plan.carbosG} g · grasas {plan.grasasG} g.</Text>
+        <Text style={etq}>{plan.fuenteGasto === 'medido' ? `Gasto medido con tus datos ${formatearNumero(plan.gasto)} kcal (fórmula: ${formatearNumero(plan.gastoFormula)} kcal).` : `Gasto estimado ${formatearNumero(plan.gasto)} kcal (Mifflin-St Jeor + ${p.diasSemana.filter(Boolean).length} días de entreno).`} Carbos {plan.carbosG} g · grasas {plan.grasasG} g.</Text>
         {plan.avisos.map((a) => <Text key={a.codigo} accessibilityLiveRegion="polite" style={{ fontSize: 14, lineHeight: 20, color: c.oscuroAviso }}>{a.texto}</Text>)}
       </View>
 
@@ -139,6 +140,7 @@ export function Objetivo() {
         )}
       </View>
 
+      {!o.esNuevo && <RevisionSemanal alCambiar={o.recargar} />}
       <Boton texto="Ver evolución, medidas y fotos" ancho alPresionar={() => ir('progreso')} />
       <Boton texto={o.tieneCuestionario ? 'Responder el cuestionario de nuevo' : 'Responder el cuestionario'} variante="bordeNutricion" ancho alPresionar={() => ir('cuestionario')} />
 

@@ -149,3 +149,54 @@ export function GraficoBarras({ titulo, puntos, unidad, decimales = 0, meta, eti
     </section>
   );
 }
+
+export interface PuntoPesaje {
+  fecha: string;
+  pesoKg: number | null;
+  tendencia: number;
+}
+
+/** Peso diario (puntos claros) y tendencia suavizada (línea): la tendencia es la que importa. */
+export function GraficoTendencia({ titulo, serie, vacio }: { titulo: string; serie: PuntoPesaje[]; vacio: string }) {
+  const [activo, setActivo] = useState<number | null>(null);
+  const t = useTabla();
+  const pesajes = serie.filter((p) => p.pesoKg !== null);
+  if (pesajes.length < 2) return <section className="seccion"><h3 className="seccion-titulo" style={{ fontSize: 18 }}>{titulo}</h3><p className="vacio-punteado">{vacio}</p></section>;
+  const valores = serie.flatMap((p) => [p.tendencia, ...(p.pesoKg === null ? [] : [p.pesoKg])]).map((v, i) => ({ fecha: String(i), valor: v }));
+  const { min, max, y } = escala(valores, null, false);
+  const x = (i: number) => M.izq + (i * (W - M.izq - M.der)) / Math.max(1, serie.length - 1);
+  const p0 = serie[0]!;
+  const pn = serie.at(-1)!;
+  const cambio = Math.round((pn.tendencia - p0.tendencia) * 10) / 10;
+  const p = activo === null ? null : serie[activo];
+  return (
+    <section className="seccion">
+      <div className="seccion-cab"><h3 className="seccion-titulo" style={{ fontSize: 18 }}>{titulo}</h3>
+        <span className="meta">Tendencia {cambio === 0 ? 'estable' : `${cambio < 0 ? '−' : '+'}${formatearNumero(Math.abs(cambio), 1)} kg`}</span></div>
+      <div className="grafico" onMouseLeave={() => setActivo(null)}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${titulo}: tendencia de ${formatearNumero(p0.tendencia, 1)} a ${formatearNumero(pn.tendencia, 1)} kg`}>
+          <Eje min={min} max={max} y={y} decimales={1} />
+          <text x={M.izq} y={H - 6} fontSize={11} fill="var(--c-tintaSuave)">{fechaCorta(p0.fecha)}</text>
+          <text x={W - M.der} y={H - 6} fontSize={11} textAnchor="end" fill="var(--c-tintaSuave)">{fechaCorta(pn.fecha)}</text>
+          {activo !== null && <line x1={x(activo)} x2={x(activo)} y1={M.arr} y2={H - M.aba} stroke="var(--c-linea)" />}
+          {serie.map((q, i) => q.pesoKg === null ? null : <circle key={q.fecha} cx={x(i)} cy={y(q.pesoKg)} r={3} fill="var(--c-tintaSuave)" opacity={0.55} />)}
+          <polyline fill="none" stroke="var(--c-nutricion)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" points={serie.map((q, i) => `${x(i)},${y(q.tendencia)}`).join(' ')} />
+          {serie.map((q, i) => q.pesoKg === null ? null : (
+            <circle key={`f-${q.fecha}`} cx={x(i)} cy={y(q.tendencia)} r={12} fill="transparent" tabIndex={0}
+              aria-label={`${fechaCorta(q.fecha)}: pesaje ${formatearNumero(q.pesoKg, 1)} kg, tendencia ${formatearNumero(q.tendencia, 1)} kg`}
+              onMouseEnter={() => setActivo(i)} onFocus={() => setActivo(i)} onBlur={() => setActivo(null)} />
+          ))}
+        </svg>
+        {p && activo !== null && <span className="tip" style={{ left: `${(x(activo) / W) * 100}%`, top: `${(y(p.tendencia) / H) * 100}%` }}>{fechaCorta(p.fecha)} · {p.pesoKg === null ? '' : `pesaje ${formatearNumero(p.pesoKg, 1)} · `}tendencia {formatearNumero(p.tendencia, 1)} kg</span>}
+      </div>
+      <p className="meta">Puntos: tus pesajes. Línea: tendencia suavizada, que descuenta los cambios de agua y sal del día a día.</p>
+      <button type="button" className="enlace" style={{ background: 'none', border: 'none', padding: 0 }} aria-expanded={t.ver} onClick={t.alternar}>{t.ver ? 'Ocultar tabla' : 'Ver como tabla'}</button>
+      {t.ver && (
+        <table className="tabla">
+          <thead><tr><th scope="col">Fecha</th><th scope="col">Pesaje</th><th scope="col">Tendencia</th></tr></thead>
+          <tbody>{pesajes.map((q) => <tr key={q.fecha}><td>{fechaCorta(q.fecha)}</td><td>{formatearNumero(q.pesoKg!, 1)} kg</td><td>{formatearNumero(q.tendencia, 1)} kg</td></tr>)}</tbody>
+        </table>
+      )}
+    </section>
+  );
+}
