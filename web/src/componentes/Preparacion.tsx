@@ -1,4 +1,4 @@
-import { formatearNumero, MARGEN_ERROR_GRASA, type Composicion, type Preparacion as Prep } from '@nutri/core';
+import { fechaCorta, formatearNumero, MARGEN_ERROR_GRASA, type Composicion, type Preparacion as Prep } from '@nutri/core';
 import { Barra } from './comunes';
 import { GraficoLinea } from './Graficos';
 
@@ -41,7 +41,8 @@ export function TarjetaPreparacion({ p, compacta }: { p: Prep; compacta?: boolea
 }
 
 /** Composición corporal estimada (Progreso). */
-export function ComposicionCorporal({ serie, faltan }: { serie: Composicion[]; faltan: string[] }) {
+export function ComposicionCorporal({ serie, faltan, bascula = [] }: { serie: Composicion[]; faltan: string[]; bascula?: { fecha: string; valor: number }[] }) {
+  const ultimaBascula = bascula.at(-1);
   const ultima = serie.at(-1);
   return (
     <section className="seccion" aria-labelledby="comp-titulo">
@@ -56,10 +57,13 @@ export function ComposicionCorporal({ serie, faltan }: { serie: Composicion[]; f
             </div>
             <p className="meta">Estimación con el método de la Marina de EE.UU. (cintura, cuello, altura y, en mujeres, cadera). Margen de ±{MARGEN_ERROR_GRASA} puntos: úsala para ver la tendencia, no como un valor exacto.{ultima.magraKg === null ? ' Registra tu peso cerca de la fecha de la medición para ver la masa magra.' : ''}</p>
           </>
-        ) : (
+        ) : null}
+        {ultimaBascula && <p className="chico"><strong>Medido por tu báscula:</strong> {formatearNumero(ultimaBascula.valor, 1)} % ({fechaCorta(ultimaBascula.fecha)}). Las básculas de bioimpedancia también tienen margen de error y varían con la hidratación.</p>}
+        {!ultima && (
           <p>Para estimar tu grasa corporal registra {faltan.length ? faltan.join(', ') : 'cintura y cuello'} en Medidas (abajo). Mide el cuello bajo la nuez, con la cinta horizontal.</p>
         )}
       </div>
+      {bascula.length >= 2 && <div className="tarjeta"><GraficoLinea titulo="Grasa medida por báscula" puntos={bascula} unidad="%" vacio="" color="var(--c-tintaSuave)" /></div>}
       {serie.length >= 2 && (
         <>
           <div className="tarjeta"><GraficoLinea titulo="Grasa corporal estimada" puntos={serie.map((x) => ({ fecha: x.fecha, valor: x.grasaPct }))} unidad="%" vacio="" color="var(--c-entreno)" /></div>

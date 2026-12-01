@@ -67,6 +67,8 @@ export interface Recuperacion {
   pasos: number | null;
   /** 1 (agotado) a 5 (con mucha energía). */
   energia: number | null;
+  /** Variabilidad cardíaca (RMSSD, ms) de un reloj o pulsera vía Health Connect. */
+  hrvMs?: number | null;
 }
 
 export interface Mensaje {

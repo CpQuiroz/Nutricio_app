@@ -10,3 +10,4 @@ export * from './pantallas-v3';
 export * from './pantallas-adaptativo';
 export * from './catalogo';
 export * from './pantallas-alimentos';
+export * from './salud';

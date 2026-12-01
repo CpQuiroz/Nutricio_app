@@ -28,7 +28,7 @@ function aPeso(f: Fila): RegistroPeso {
   return { id: String(f.id), fecha: String(f.fecha), pesoKg: num(f.peso_kg) };
 }
 function aMedida(f: Fila): Medida {
-  return { id: String(f.id), fecha: String(f.fecha), cinturaCm: numONull(f.cintura_cm), caderaCm: numONull(f.cadera_cm), pechoCm: numONull(f.pecho_cm), brazoCm: numONull(f.brazo_cm), musloCm: numONull(f.muslo_cm), cuelloCm: numONull(f.cuello_cm) };
+  return { id: String(f.id), fecha: String(f.fecha), cinturaCm: numONull(f.cintura_cm), caderaCm: numONull(f.cadera_cm), pechoCm: numONull(f.pecho_cm), brazoCm: numONull(f.brazo_cm), musloCm: numONull(f.muslo_cm), cuelloCm: numONull(f.cuello_cm), grasaBasculaPct: numONull(f.grasa_bascula_pct) };
 }
 function aAlimento(f: Fila): AlimentoPropio {
   return {
@@ -38,7 +38,7 @@ function aAlimento(f: Fila): AlimentoPropio {
   };
 }
 function aRecuperacion(f: Fila): Recuperacion {
-  return { fecha: String(f.fecha), suenoH: numONull(f.sueno_h), pasos: numONull(f.pasos), energia: numONull(f.energia) };
+  return { fecha: String(f.fecha), suenoH: numONull(f.sueno_h), pasos: numONull(f.pasos), energia: numONull(f.energia), hrvMs: numONull(f.hrv_ms) };
 }
 
 export function crearRepositorioSupabase(sb: SupabaseClient): Repositorio {
@@ -148,7 +148,7 @@ export function crearRepositorioSupabase(sb: SupabaseClient): Repositorio {
     },
     async guardarRecuperacion(r) {
       check(
-        await sb.from('recuperacion').upsert({ user_id: await uid(), fecha: r.fecha, sueno_h: r.suenoH, pasos: r.pasos, energia: r.energia }, { onConflict: 'user_id,fecha' }),
+        await sb.from('recuperacion').upsert({ user_id: await uid(), fecha: r.fecha, sueno_h: r.suenoH, pasos: r.pasos, energia: r.energia, ...(r.hrvMs != null ? { hrv_ms: r.hrvMs } : {}) }, { onConflict: 'user_id,fecha' }),
         'guardar tu recuperación',
       );
     },
@@ -193,7 +193,7 @@ export function crearRepositorioSupabase(sb: SupabaseClient): Repositorio {
       const f = check(
         await sb
           .from('medidas')
-          .upsert({ user_id: await uid(), fecha, cintura_cm: v.cinturaCm, cadera_cm: v.caderaCm, pecho_cm: v.pechoCm, brazo_cm: v.brazoCm, muslo_cm: v.musloCm, ...(v.cuelloCm !== null ? { cuello_cm: v.cuelloCm } : {}) }, { onConflict: 'user_id,fecha' })
+          .upsert({ user_id: await uid(), fecha, cintura_cm: v.cinturaCm, cadera_cm: v.caderaCm, pecho_cm: v.pechoCm, brazo_cm: v.brazoCm, muslo_cm: v.musloCm, ...(v.cuelloCm !== null ? { cuello_cm: v.cuelloCm } : {}), ...(v.grasaBasculaPct != null ? { grasa_bascula_pct: v.grasaBasculaPct } : {}) }, { onConflict: 'user_id,fecha' })
           .select()
           .single(),
         'guardar tus medidas',

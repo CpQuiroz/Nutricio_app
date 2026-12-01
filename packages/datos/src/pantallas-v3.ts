@@ -245,6 +245,7 @@ export function useEvolucion() {
     return {
       peso: tendenciaSemanal(pesos).map((x) => ({ fecha: x.semana, valor: x.pesoKg })),
       cintura: medidas.filter((m) => m.cinturaCm !== null).map((m) => ({ fecha: m.fecha, valor: m.cinturaCm! })),
+      bascula: medidas.filter((m) => m.grasaBasculaPct != null).sort((a, b) => a.fecha.localeCompare(b.fecha)).map((m) => ({ fecha: m.fecha, valor: m.grasaBasculaPct! })),
       composicion: perfil ? serieComposicion({ sexo: perfil.sexo, alturaCm: perfil.alturaCm, medidas, pesos }) : [],
       faltanComposicion: perfil ? faltanParaComposicion(perfil.sexo, [...medidas].sort((a, b) => a.fecha.localeCompare(b.fecha)).at(-1) ?? null) : [],
       kcal: porDia.map((x) => ({ fecha: x.fecha, valor: x.tot.kcal })),

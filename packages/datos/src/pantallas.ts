@@ -50,7 +50,7 @@ export function useHoy() {
     const [comidas, sesiones, recs, hechas] = await Promise.all([
       repo.listarComidas(hoy, hoy),
       repo.listarSesiones(sumarDias(hoy, -28), hoy),
-      repo.listarRecuperacion(hoy, hoy),
+      repo.listarRecuperacion(sumarDias(hoy, -28), hoy),
       repo.obtenerMejorasHechas(hoy),
     ]);
     const resumen = perfil ? await cargarResumen(repo, perfil, hoy) : null;
@@ -61,7 +61,8 @@ export function useHoy() {
       comidas,
       sesion: sesiones.find((x) => x.fecha === hoy) ?? null,
       sesiones28: sesiones.filter((x) => x.fecha < hoy),
-      recuperacion: recs[0] ?? ({ fecha: hoy, suenoH: null, pasos: null, energia: null } as Recuperacion),
+      recuperacion: recs.find((x) => x.fecha === hoy) ?? ({ fecha: hoy, suenoH: null, pasos: null, energia: null } as Recuperacion),
+      recHistorial: recs.filter((x) => x.fecha < hoy),
       hechas,
     };
   }, [repo, hoy]);
@@ -90,7 +91,7 @@ export function useHoy() {
       recuperacion: d.recuperacion,
       planAlimentacion: planPorId(d.pref?.planAlimentacion ?? 'flexible').nombre,
       sinCuestionario: !d.pref,
-      preparacion: calcularPreparacion({ hoy, recuperacion: [d.recuperacion], sesiones: d.sesiones28 }),
+      preparacion: calcularPreparacion({ hoy, recuperacion: [...d.recHistorial, d.recuperacion], sesiones: d.sesiones28 }),
     };
   }, [d, hoy]);
 
@@ -240,7 +241,7 @@ export function useEntrenar() {
   const [plantillaElegida, setPlantillaElegida] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<number>(-1);
   const r = useRecurso(async () => {
-    const [perfil, sesiones, pref, recs] = await Promise.all([repo.obtenerPerfil(), repo.listarSesiones(sumarDias(hoy, -28), hoy), repo.obtenerPreferencias(), repo.listarRecuperacion(hoy, hoy)]);
+    const [perfil, sesiones, pref, recs] = await Promise.all([repo.obtenerPerfil(), repo.listarSesiones(sumarDias(hoy, -28), hoy), repo.obtenerPreferencias(), repo.listarRecuperacion(sumarDias(hoy, -28), hoy)]);
     return { perfil, sesiones, pref, recs };
   }, [repo, hoy]);
 

@@ -167,7 +167,7 @@ export function crearRepositorioLocal(almacen: Almacen, opciones: { semilla?: Db
     guardarMedida: (fecha, v) =>
       mutar((db) => {
         const existente = db.medidas.find((m) => m.fecha === fecha);
-        const m: Medida = { id: existente?.id ?? nuevoId(), fecha, ...v };
+        const m: Medida = { id: existente?.id ?? nuevoId(), fecha, ...v, grasaBasculaPct: v.grasaBasculaPct ?? existente?.grasaBasculaPct ?? null };
         db.medidas = [...db.medidas.filter((x) => x.fecha !== fecha), m];
         return m;
       }),

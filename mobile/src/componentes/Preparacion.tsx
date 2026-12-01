@@ -40,7 +40,8 @@ export function TarjetaPreparacion({ p, compacta }: { p: Prep; compacta?: boolea
 }
 
 /** Composición corporal estimada (Progreso). */
-export function ComposicionCorporal({ serie, faltan }: { serie: Composicion[]; faltan: string[] }) {
+export function ComposicionCorporal({ serie, faltan, bascula = [] }: { serie: Composicion[]; faltan: string[]; bascula?: { fecha: string; valor: number }[] }) {
+  const ultimaBascula = bascula.at(-1);
   const ultima = serie.at(-1);
   const Dato = ({ etq, valor }: { etq: string; valor: string }) => (
     <View><T estilo={[s.chico, s.suave]}>{etq}</T><T estilo={{ fontSize: 26, fontFamily: CONDENSADA, color: c.tinta }}>{valor}</T></View>
@@ -58,9 +59,12 @@ export function ComposicionCorporal({ serie, faltan }: { serie: Composicion[]; f
             </View>
             <T estilo={s.meta}>Estimación con el método de la Marina de EE.UU. (cintura, cuello, altura y, en mujeres, cadera). Margen de ±{MARGEN_ERROR_GRASA} puntos: úsala para ver la tendencia, no como un valor exacto.{ultima.magraKg === null ? ' Registra tu peso cerca de la fecha de la medición para ver la masa magra.' : ''}</T>
           </>
-        ) : <T>Para estimar tu grasa corporal registra {faltan.length ? faltan.join(', ') : 'cintura y cuello'} en Medidas (abajo). Mide el cuello bajo la nuez, con la cinta horizontal.</T>}
+        ) : null}
+        {ultimaBascula && <T estilo={s.chico}><T estilo={[s.chico, s.fuerte]}>Medido por tu báscula:</T> {formatearNumero(ultimaBascula.valor, 1)} %. Las básculas de bioimpedancia también tienen margen de error y varían con la hidratación.</T>}
+        {!ultima && <T>Para estimar tu grasa corporal registra {faltan.length ? faltan.join(', ') : 'cintura y cuello'} en Medidas (abajo). Mide el cuello bajo la nuez, con la cinta horizontal.</T>}
       </View>
       {serie.length >= 2 && <GraficoLinea titulo="Grasa corporal estimada" puntos={serie.map((x) => ({ fecha: x.fecha, valor: x.grasaPct }))} unidad="%" colorSerie={c.entreno} vacio="" />}
+      {bascula.length >= 2 && <GraficoLinea titulo="Grasa medida por báscula" puntos={bascula} unidad="%" colorSerie={c.tintaSuave} vacio="" />}
       {serie.filter((x) => x.magraKg !== null).length >= 2 && <GraficoLinea titulo="Masa magra estimada" puntos={serie.flatMap((x) => (x.magraKg === null ? [] : [{ fecha: x.fecha, valor: x.magraKg }]))} unidad="kg" colorSerie={c.nutricion} vacio="" />}
     </View>
   );

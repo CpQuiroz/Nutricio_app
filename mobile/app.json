@@ -27,6 +27,13 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
+      ],
+      "permissions": [
+        "android.permission.health.READ_BODY_FAT",
+        "android.permission.health.READ_HEART_RATE_VARIABILITY",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_WEIGHT"
       ]
     },
     "icon": "./assets/icono.png",
@@ -55,6 +62,15 @@
           "cameraPermission": "La app usa la cámara solo para tomar tus fotos de progreso y para leer códigos de barras de alimentos. No guarda imágenes del escáner.",
           "recordAudioAndroid": false,
           "microphonePermission": false
+        }
+      ],
+      "expo-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
         }
       ]
     ]

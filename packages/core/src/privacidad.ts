@@ -29,6 +29,7 @@ export const POLITICA_PRIVACIDAD = {
       parrafos: [
         'En Supabase (base de datos y archivos) y en Render (servidor del asistente). Cada fila de datos y cada foto está protegida para que solo tu cuenta pueda leerla. Las fotos se guardan en un espacio privado y se muestran con enlaces temporales.',
         'Cuando buscas un producto envasado o escaneas un código de barras, nuestro servidor consulta la base pública Open Food Facts solo con el código o el texto que buscaste, sin tu nombre, correo ni otros datos tuyos. El escáner lee el código en tu teléfono y no guarda imágenes.',
+        'Si conectas Health Connect (Android), la app solo LEE tu peso, % de grasa, pasos, sueño y variabilidad cardíaca de los últimos 30 días para mostrártelos y calcular tu preparación. No escribe en Health Connect ni comparte esos datos con terceros. Puedes desconectarlo en Cuenta o en los ajustes de Health Connect; lo ya importado puedes borrarlo borrando tu cuenta.',
       ],
     },
     {

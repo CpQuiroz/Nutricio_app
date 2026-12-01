@@ -17,3 +17,4 @@ export * from './adaptativo';
 export * from './productos';
 export * from './preparacion';
 export * from './composicion';
+export * from './salud';

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Share, TextInput, View } from 'react-native';
 import { POLITICA_PRIVACIDAD } from '@nutri/core';
 import { FRASE_BORRAR, useApp, useCuenta } from '@nutri/datos';
+import { TarjetaHealthConnect } from '../componentes/HealthConnect';
 import { AvisoAccion, Boton, Enlace, s, SubCabecera, T, useIr } from '../ui';
 
 export function Cuenta({ correo, alCerrarSesion }: { correo?: string; alCerrarSesion?: () => void }) {
@@ -30,6 +31,7 @@ export function Cuenta({ correo, alCerrarSesion }: { correo?: string; alCerrarSe
     <View style={s.pantalla}>
       <SubCabecera volver="objetivo" nombreVolver="Mi objetivo" titulo="Cuenta" meta={modo === 'demo' ? 'Modo demo: datos solo en este teléfono' : correo} />
       <AvisoAccion mensaje={c.errorAccion} alCerrar={c.limpiarError} />
+      <TarjetaHealthConnect />
       <View style={s.tarjeta}>
         <T estilo={s.seccionTitulo}>Tus datos</T>
         <T estilo={s.chico}>Exporta todo lo que registraste (perfil, peso, comidas, entrenos, medidas, conversación) en formato JSON.</T>

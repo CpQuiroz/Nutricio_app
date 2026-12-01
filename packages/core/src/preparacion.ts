@@ -1,6 +1,7 @@
 import { sumarDias } from './fechas';
 import { formatearNumero } from './nutricion';
 import { plantillaPorId } from './rutinas';
+import { estadoHrv } from './salud';
 import type { Recuperacion, Sesion } from './tipos';
 
 // Preparación diaria: una guía de qué tan fuerte entrenar hoy, con datos que
@@ -15,14 +16,16 @@ import type { Recuperacion, Sesion } from './tipos';
 //   semanal de 28 días). Zona de menor riesgo ≈ 0,8–1,3; sobre 1,5 el riesgo de
 //   lesión sube (Gabbett, Br J Sports Med 2016). Carga = minutos de la sesión ×
 //   fracción de series hechas.
-// Puntaje = sueño (53 %) y energía (47 %) de hoy, multiplicado por el factor de
+// - Variabilidad cardíaca (si llega de un reloj vía Health Connect): ln(RMSSD)
+//   de hoy frente a tu base de 28 días (Plews y cols. 2013). Ver salud.ts.
+// Puntaje = sueño (53 %) y energía (47 %) de hoy (con VFC: 40/30/30), multiplicado por el factor de
 // carga (100 % en la zona segura, menos si la carga se dispara).
 // Con menos datos, el puntaje usa los componentes disponibles (y lo dice).
 
 export type NivelPreparacion = 'alta' | 'media' | 'baja';
 
 export interface Factor {
-  id: 'sueno' | 'energia' | 'carga';
+  id: 'sueno' | 'energia' | 'carga' | 'hrv';
   nombre: string;
   /** 0–100 */
   puntaje: number;
@@ -44,6 +47,8 @@ export interface Preparacion {
 
 /** Peso de cada componente del estado de hoy; la carga actúa aparte, solo como factor de riesgo. */
 const PESOS = { sueno: 0.53, energia: 0.47 } as const;
+/** Con variabilidad cardíaca de un reloj o pulsera (Health Connect). */
+const PESOS_CON_HRV = { sueno: 0.4, energia: 0.3, hrv: 0.3 } as const;
 
 /** Minutos efectivos de una sesión: minutos de la plantilla × fracción de series hechas. */
 export function cargaSesion(s: Sesion): number {
@@ -83,6 +88,9 @@ export function calcularPreparacion(d: { hoy: string; recuperacion: readonly Rec
     factores.push({ id: 'energia', nombre: 'Energía', puntaje: Math.round(((e - 1) / 4) * 100), texto: `Te sientes con energía ${e} de 5.` });
   } else faltan.push('tu energía de hoy');
 
+  const hrv = estadoHrv(d.recuperacion, d.hoy);
+  if (hrv) factores.push({ id: 'hrv', nombre: 'Variabilidad cardíaca', puntaje: hrv.puntaje, texto: hrv.texto });
+
   // Carga: 7 días previos (sin hoy) vs. promedio semanal de los 28 días previos.
   const ayer = sumarDias(d.hoy, -1);
   const en = (desde: string) => d.sesiones.filter((s) => s.fecha >= desde && s.fecha <= ayer).reduce((a, s) => a + cargaSesion(s), 0);
@@ -105,8 +113,9 @@ export function calcularPreparacion(d: { hoy: string; recuperacion: readonly Rec
     return { estado: 'sin_datos', puntaje: null, nivel: null, titulo: 'Registra cómo amaneciste', recomendacion: `Para calcular tu preparación de hoy registra ${faltan.slice(0, 2).join(' y ')} en Recuperación (pantalla Hoy).`, factores, ratioCarga, faltan };
   }
   // Estado de hoy (sueño y energía), y la carga solo resta: entrenar "normal" no compensa dormir mal.
-  const sumaPesos = conHoy.reduce((a, f) => a + PESOS[f.id as 'sueno' | 'energia'], 0);
-  const base = conHoy.reduce((a, f) => a + f.puntaje * PESOS[f.id as 'sueno' | 'energia'], 0) / sumaPesos;
+  const pesos: Record<string, number> = hrv ? PESOS_CON_HRV : PESOS;
+  const sumaPesos = conHoy.reduce((a, f) => a + (pesos[f.id] ?? 0), 0);
+  const base = conHoy.reduce((a, f) => a + f.puntaje * (pesos[f.id] ?? 0), 0) / sumaPesos;
   const carga = factores.find((f) => f.id === 'carga');
   let puntaje = Math.round(carga ? (base * carga.puntaje) / 100 : base);
   // Una carga muy alta limita el puntaje aunque hayas dormido bien.

@@ -63,7 +63,7 @@ export interface Repositorio {
 
   listarMedidas(): Promise<Medida[]>;
   /** Una medición por día: reemplaza la de `fecha` si existe. */
-  guardarMedida(fecha: string, valores: Record<CampoMedida, number | null>): Promise<Medida>;
+  guardarMedida(fecha: string, valores: Record<CampoMedida, number | null> & { grasaBasculaPct?: number | null }): Promise<Medida>;
   borrarMedida(id: string): Promise<void>;
 
   listarFotos(): Promise<FotoProgreso[]>;

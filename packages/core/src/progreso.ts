@@ -50,6 +50,8 @@ export interface Medida {
   musloCm: number | null;
   /** Para estimar la grasa corporal (método de la Marina de EE.UU.). */
   cuelloCm: number | null;
+  /** % de grasa medido por una báscula (vía Health Connect), si existe. */
+  grasaBasculaPct?: number | null;
 }
 
 export const CAMPOS_MEDIDA: { k: CampoMedida; nombre: string; min: number; max: number }[] = [

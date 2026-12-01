@@ -63,8 +63,8 @@ async function main() {
   await repo.guardarMejorasHechas(hoy, [true, false, false]);
   ok('recuperación y mejoras', (await repo.obtenerMejorasHechas(hoy))[0] === true);
 
-  await repo.guardarMedida(hoy, { cinturaCm: 85, caderaCm: null, pechoCm: null, brazoCm: 36, musloCm: null });
-  ok('medidas', (await repo.listarMedidas()).some((m) => m.cinturaCm === 85));
+  await repo.guardarMedida(hoy, { cinturaCm: 85, caderaCm: null, pechoCm: null, brazoCm: 36, musloCm: null, cuelloCm: 39 });
+  ok('medidas (incluye cuello, migración 6)', (await repo.listarMedidas()).some((m) => m.cinturaCm === 85 && m.cuelloCm === 39));
 
   const propio = await repo.guardarAlimentoPropio({ nombre: 'Leche Descremada', marca: 'Colun', codigo: '7802920106168', kcal: 34, proteinaG: 3.3, carbosG: 4.8, grasasG: 0.1, porcionNombre: '200ml', porcionG: 200 });
   const propio2 = await repo.guardarAlimentoPropio({ nombre: 'Leche Descremada', marca: 'Colun', codigo: '7802920106168', kcal: 35, proteinaG: 3.3, carbosG: 4.8, grasasG: 0.1, porcionNombre: '200ml', porcionG: 200 });

@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { fechaLarga, formatearNumero, type EstadoSesion } from '@nutri/core';
 import { useApp, useHoy } from '@nutri/datos';
+import { useSincronizacionDiaria } from '../healthConnect';
 import { AvisoRevision } from '../componentes/RevisionSemanal';
 import { TarjetaPreparacion } from '../componentes/Preparacion';
 import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, CONDENSADA, Enlace, ErrorCarga, s, Segmentado, SinPerfil, Stepper, T, useIr } from '../ui';
@@ -19,6 +20,7 @@ export function Hoy() {
   const ir = useIr();
   const h = useHoy();
   const vm = h.vm;
+  useSincronizacionDiaria(h.recargar);
 
   return (
     <View style={s.pantalla}>

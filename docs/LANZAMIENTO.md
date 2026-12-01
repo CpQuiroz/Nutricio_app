@@ -10,7 +10,7 @@ La app es independiente de EstratoTech: repositorio, base de datos y despliegue 
 | Pieza | Dónde | Estado |
 |---|---|---|
 | Código | GitHub `CpQuiroz/Nutricio_app` (rama `main`) | CI: verificar, auditoría, CodeQL, gitleaks, SBOM, Scorecard, Dependabot |
-| Base de datos | Supabase, proyecto `ebqwniergdsiydlcjhik` (org. personal, plan Free) | 6 migraciones, RLS en 13 tablas, bucket `fotos-progreso` privado |
+| Base de datos | Supabase, proyecto `ebqwniergdsiydlcjhik` (org. personal, plan Free) | 7 migraciones, RLS en 13 tablas, bucket `fotos-progreso` privado |
 | Backend | Render `nutri-api` → https://nutri-api-trtc.onrender.com (Starter) | En línea, asistente por reglas, cabeceras de seguridad |
 | Web | Render `nutri-web` → https://nutri-web-grqc.onrender.com (estático, gratis) | CSP estricta y cabeceras de seguridad |
 
@@ -24,7 +24,8 @@ carpeta `nutricion/` en la rama `claude/hopeful-planck-jgjqd1` del repo de Bitá
 ## 1. Supabase
 - [x] Proyecto creado y las 4 primeras migraciones aplicadas.
 - [x] Migración 5 (Mis alimentos) aplicada.
-- [ ] Aplicar la migración 6 (`supabase/migrations/20261205000000_cuello.sql`): agrega la medida de cuello.
+- [x] Migración 6 (cuello) aplicada.
+- [ ] Aplicar la migración 7 (`supabase/migrations/20261206000000_health_connect.sql`): VFC y % de grasa de báscula.
 - [ ] *Authentication → URL Configuration*: **Site URL** = `https://nutri-web-grqc.onrender.com` y en **Redirect URLs** `https://nutri-web-grqc.onrender.com/**`.
 - [ ] *Authentication → Sign In / Providers → Email*: volver a exigir confirmar el correo para usuarios reales (recomendado).
 - [ ] Probar en la web: crear cuenta, ingresar, olvidar contraseña, subir una foto, borrar la cuenta.
@@ -41,6 +42,7 @@ carpeta `nutricion/` en la rama `claude/hopeful-planck-jgjqd1` del repo de Bitá
 - [x] Identificador `cl.cpquiroz.nutricion` (ya no usa el nombre de EstratoTech; no se puede cambiar tras publicar en tiendas).
 
 ## 4. Tiendas
+- [ ] Google Play: Health Connect exige completar la declaración de permisos de salud y tener la política de privacidad publicada en una URL.
 - [ ] Google Play (US$25 una vez) y/o Apple Developer (US$99/año).
 - [ ] Completar `[CORCHETES]` de la política de privacidad (`packages/core/src/privacidad.ts`) y publicarla en una URL (la web la muestra en `/#/privacidad`).
 - [ ] Revisión legal de la política (datos de salud: Ley 19.628 / 21.719).
