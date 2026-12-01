@@ -10,7 +10,7 @@ La app es independiente de EstratoTech: repositorio, base de datos y despliegue 
 | Pieza | Dónde | Estado |
 |---|---|---|
 | Código | GitHub `CpQuiroz/Nutricio_app` (rama `main`) | CI: verificar, auditoría, CodeQL, gitleaks, SBOM, Scorecard, Dependabot |
-| Base de datos | Supabase, proyecto `ebqwniergdsiydlcjhik` (org. personal, plan Free) | 5 migraciones, RLS en 13 tablas, bucket `fotos-progreso` privado |
+| Base de datos | Supabase, proyecto `ebqwniergdsiydlcjhik` (org. personal, plan Free) | 6 migraciones, RLS en 13 tablas, bucket `fotos-progreso` privado |
 | Backend | Render `nutri-api` → https://nutri-api-trtc.onrender.com (Starter) | En línea, asistente por reglas, cabeceras de seguridad |
 | Web | Render `nutri-web` → https://nutri-web-grqc.onrender.com (estático, gratis) | CSP estricta y cabeceras de seguridad |
 
@@ -23,7 +23,8 @@ carpeta `nutricion/` en la rama `claude/hopeful-planck-jgjqd1` del repo de Bitá
 
 ## 1. Supabase
 - [x] Proyecto creado y las 4 primeras migraciones aplicadas.
-- [ ] Aplicar la migración 5 (`supabase/migrations/20261204000000_alimentos_propios.sql`) en *SQL Editor*: crea "Mis alimentos".
+- [x] Migración 5 (Mis alimentos) aplicada.
+- [ ] Aplicar la migración 6 (`supabase/migrations/20261205000000_cuello.sql`): agrega la medida de cuello.
 - [ ] *Authentication → URL Configuration*: **Site URL** = `https://nutri-web-grqc.onrender.com` y en **Redirect URLs** `https://nutri-web-grqc.onrender.com/**`.
 - [ ] *Authentication → Sign In / Providers → Email*: volver a exigir confirmar el correo para usuarios reales (recomendado).
 - [ ] Probar en la web: crear cuenta, ingresar, olvidar contraseña, subir una foto, borrar la cuenta.

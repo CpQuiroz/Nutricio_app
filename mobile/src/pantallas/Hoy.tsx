@@ -4,6 +4,7 @@ import { Check } from 'lucide-react-native';
 import { fechaLarga, formatearNumero, type EstadoSesion } from '@nutri/core';
 import { useApp, useHoy } from '@nutri/datos';
 import { AvisoRevision } from '../componentes/RevisionSemanal';
+import { TarjetaPreparacion } from '../componentes/Preparacion';
 import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, CONDENSADA, Enlace, ErrorCarga, s, Segmentado, SinPerfil, Stepper, T, useIr } from '../ui';
 
 const ESTADO: Record<EstadoSesion, string> = { pendiente: 'Pendiente', hecha: 'Hecho', descanso: 'Descansaste' };
@@ -104,6 +105,7 @@ export function Hoy() {
             </View>
           )}
 
+          <TarjetaPreparacion p={vm.preparacion} />
           <Recuperacion sueno={vm.recuperacion.suenoH} pasos={vm.recuperacion.pasos} energia={vm.recuperacion.energia} alGuardar={h.guardarRecuperacion} />
 
           <View style={s.seccion}>

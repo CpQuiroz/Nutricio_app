@@ -3,6 +3,7 @@ import { ChevronDown, PlayCircle, Trophy } from 'lucide-react';
 import { fechaCorta, formatearNumero, urlVideo, type EstadoSesion } from '@nutri/core';
 import { useEntrenar } from '@nutri/datos';
 import { AvisoAccion, Barra, Cabecera, Cargando, ErrorCarga, SinPerfil } from '../componentes/comunes';
+import { TarjetaPreparacion } from '../componentes/Preparacion';
 
 const ESTADO: Record<EstadoSesion, string> = { hecha: 'Hecha', pendiente: 'Sin terminar', descanso: 'Descanso' };
 
@@ -63,6 +64,8 @@ export function Entrenar() {
             </section>
           ) : (
             e.plantilla && (
+              <>
+              {e.preparacion && <TarjetaPreparacion p={e.preparacion} compacta />}
               <section className="seccion" style={{ gap: 12 }}>
                 <div className="seccion-cab" style={{ alignItems: 'flex-end' }}>
                   <h2 className="subtitulo">{e.plantilla.nombre}</h2>
@@ -106,6 +109,7 @@ export function Entrenar() {
                   );
                 })}
               </section>
+              </>
             )
           )}
 

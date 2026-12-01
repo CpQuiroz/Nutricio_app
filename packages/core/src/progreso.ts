@@ -38,7 +38,7 @@ export function esNuevaMarca(ejercicio: string, carga: number | null | undefined
   return !previa || carga > previa.cargaKg;
 }
 
-export type CampoMedida = 'cinturaCm' | 'caderaCm' | 'pechoCm' | 'brazoCm' | 'musloCm';
+export type CampoMedida = 'cinturaCm' | 'caderaCm' | 'pechoCm' | 'brazoCm' | 'musloCm' | 'cuelloCm';
 
 export interface Medida {
   id: string;
@@ -48,6 +48,8 @@ export interface Medida {
   pechoCm: number | null;
   brazoCm: number | null;
   musloCm: number | null;
+  /** Para estimar la grasa corporal (método de la Marina de EE.UU.). */
+  cuelloCm: number | null;
 }
 
 export const CAMPOS_MEDIDA: { k: CampoMedida; nombre: string; min: number; max: number }[] = [
@@ -56,6 +58,7 @@ export const CAMPOS_MEDIDA: { k: CampoMedida; nombre: string; min: number; max: 
   { k: 'pechoCm', nombre: 'Pecho', min: 40, max: 200 },
   { k: 'brazoCm', nombre: 'Brazo', min: 15, max: 70 },
   { k: 'musloCm', nombre: 'Muslo', min: 25, max: 100 },
+  { k: 'cuelloCm', nombre: 'Cuello', min: 20, max: 70 },
 ];
 
 export function validarMedida(valores: Partial<Record<CampoMedida, string>>): { errores: Partial<Record<CampoMedida, string>>; vacia: boolean } {

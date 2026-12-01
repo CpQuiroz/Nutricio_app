@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { fechaLarga, formatearNumero, type EstadoSesion } from '@nutri/core';
 import { useApp, useHoy } from '@nutri/datos';
 import { AvisoRevision } from '../componentes/RevisionSemanal';
+import { TarjetaPreparacion } from '../componentes/Preparacion';
 import { AvisoAccion, Barra, Cabecera, Cargando, ErrorCarga, Segmentado, SinPerfil, Stepper } from '../componentes/comunes';
 
 const ETIQUETA_ESTADO: Record<EstadoSesion, string> = { pendiente: 'Pendiente', hecha: 'Hecho', descanso: 'Descansaste' };
@@ -103,6 +104,8 @@ export function Hoy() {
               <a href="#/entrenar" className="btn btn-borde-entreno">Ver mi semana</a>
             </section>
           )}
+
+          <TarjetaPreparacion p={vm.preparacion} />
 
           <Recuperacion
             sueno={vm.recuperacion.suenoH}

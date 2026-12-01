@@ -6,6 +6,7 @@ import { Camera, Image as IconoImagen, X } from 'lucide-react-native';
 import { CAMPOS_MEDIDA, fechaCorta, formatearNumero, validarMedida } from '@nutri/core';
 import { useEvolucion, useProgreso, type BorradorMedida } from '@nutri/datos';
 import { GraficoBarras, GraficoLinea } from '../componentes/Graficos';
+import { ComposicionCorporal } from '../componentes/Preparacion';
 import { AvisoAccion, Boton, BotonIcono, Cargando, color as c, Confirmar, ErrorCarga, s, SubCabecera, T } from '../ui';
 
 export function Progreso() {
@@ -51,6 +52,7 @@ export function Progreso() {
           <T estilo={s.seccionTitulo} accessibilityRole="header">Evolución</T>
           <GraficoLinea titulo="Peso (promedio semanal)" puntos={ev.datos.peso} unidad="kg" vacio="Registra tu peso al menos 2 semanas para ver la tendencia." />
           <GraficoLinea titulo="Cintura" puntos={ev.datos.cintura} unidad="cm" colorSerie={c.nutricion} vacio="Registra tu cintura 2 veces para ver la tendencia." />
+          <ComposicionCorporal serie={ev.datos.composicion} faltan={ev.datos.faltanComposicion} />
           <GraficoBarras titulo="Calorías, últimos 14 días" puntos={ev.datos.kcal} unidad="kcal" meta={ev.datos.metaKcal} vacio="Registra tus comidas para ver tus calorías por día." />
           <GraficoBarras titulo="Proteína, últimos 14 días" puntos={ev.datos.proteina} unidad="g" meta={ev.datos.metaProteina} vacio="Registra tus comidas para ver tu proteína por día." />
           <GraficoBarras titulo="Entrenos por semana" puntos={ev.datos.entrenos} unidad="sesiones" meta={ev.datos.metaEntrenos} etiquetaMeta="Plan" colorSerie={c.entreno} vacio="Marca tus sesiones en Entrenar para ver tu constancia." />

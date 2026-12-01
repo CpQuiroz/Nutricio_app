@@ -28,7 +28,7 @@ function aPeso(f: Fila): RegistroPeso {
   return { id: String(f.id), fecha: String(f.fecha), pesoKg: num(f.peso_kg) };
 }
 function aMedida(f: Fila): Medida {
-  return { id: String(f.id), fecha: String(f.fecha), cinturaCm: numONull(f.cintura_cm), caderaCm: numONull(f.cadera_cm), pechoCm: numONull(f.pecho_cm), brazoCm: numONull(f.brazo_cm), musloCm: numONull(f.muslo_cm) };
+  return { id: String(f.id), fecha: String(f.fecha), cinturaCm: numONull(f.cintura_cm), caderaCm: numONull(f.cadera_cm), pechoCm: numONull(f.pecho_cm), brazoCm: numONull(f.brazo_cm), musloCm: numONull(f.muslo_cm), cuelloCm: numONull(f.cuello_cm) };
 }
 function aAlimento(f: Fila): AlimentoPropio {
   return {
@@ -193,7 +193,7 @@ export function crearRepositorioSupabase(sb: SupabaseClient): Repositorio {
       const f = check(
         await sb
           .from('medidas')
-          .upsert({ user_id: await uid(), fecha, cintura_cm: v.cinturaCm, cadera_cm: v.caderaCm, pecho_cm: v.pechoCm, brazo_cm: v.brazoCm, muslo_cm: v.musloCm }, { onConflict: 'user_id,fecha' })
+          .upsert({ user_id: await uid(), fecha, cintura_cm: v.cinturaCm, cadera_cm: v.caderaCm, pecho_cm: v.pechoCm, brazo_cm: v.brazoCm, muslo_cm: v.musloCm, ...(v.cuelloCm !== null ? { cuello_cm: v.cuelloCm } : {}) }, { onConflict: 'user_id,fecha' })
           .select()
           .single(),
         'guardar tus medidas',

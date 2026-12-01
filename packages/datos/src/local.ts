@@ -72,9 +72,9 @@ export function semillaDemo(hoy: string): Db {
     energia: [3, 4, 3, 4, 3, 4][i] ?? 3,
   }));
   const medidas: Medida[] = [
-    { id: nuevoId(), fecha: sumarDias(hoy, -28), cinturaCm: 88, caderaCm: 99, pechoCm: 101, brazoCm: 35.5, musloCm: 58 },
-    { id: nuevoId(), fecha: sumarDias(hoy, -14), cinturaCm: 86.5, caderaCm: 98, pechoCm: 100.5, brazoCm: 35.5, musloCm: 57.5 },
-    { id: nuevoId(), fecha: sumarDias(hoy, -1), cinturaCm: 85, caderaCm: 97.5, pechoCm: 100, brazoCm: 36, musloCm: 57 },
+    { id: nuevoId(), fecha: sumarDias(hoy, -28), cinturaCm: 88, caderaCm: 99, pechoCm: 101, brazoCm: 35.5, musloCm: 58, cuelloCm: 39 },
+    { id: nuevoId(), fecha: sumarDias(hoy, -14), cinturaCm: 86.5, caderaCm: 98, pechoCm: 100.5, brazoCm: 35.5, musloCm: 57.5, cuelloCm: 39 },
+    { id: nuevoId(), fecha: sumarDias(hoy, -1), cinturaCm: 85, caderaCm: 97.5, pechoCm: 100, brazoCm: 36, musloCm: 57, cuelloCm: 39 },
   ];
   const sesiones: Sesion[] = [-7, -5, -4, -2].map((d) => ({
     id: nuevoId(), fecha: sumarDias(hoy, d), estado: 'hecha', plantillaId: d % 2 ? 'hyrox-carrera-estaciones' : 'hyrox-fuerza-intervalos',

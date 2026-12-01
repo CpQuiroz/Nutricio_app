@@ -3,6 +3,7 @@ import { Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { ChevronDown, PlayCircle, Trophy } from 'lucide-react-native';
 import { fechaCorta, formatearNumero, urlVideo, type EstadoSesion } from '@nutri/core';
 import { useEntrenar } from '@nutri/datos';
+import { TarjetaPreparacion } from '../componentes/Preparacion';
 import { AvisoAccion, Barra, Boton, Cabecera, Cargando, color as c, CONDENSADA, Enlace, ErrorCarga, s, SinPerfil, T, useIr } from '../ui';
 
 const ESTADO: Record<EstadoSesion, string> = { hecha: 'Hecha', pendiente: 'Sin terminar', descanso: 'Descanso' };
@@ -63,6 +64,7 @@ export function Entrenar() {
           ) : (
             e.plantilla && (
               <View style={{ gap: 12 }}>
+                {e.preparacion && <TarjetaPreparacion p={e.preparacion} compacta />}
                 <View style={[s.seccionCab, { alignItems: 'flex-end' }]}>
                   <T estilo={[s.subtitulo, { flexShrink: 1 }]} accessibilityRole="header">{e.plantilla.nombre}</T>
                   <Text style={{ fontSize: 32, fontFamily: CONDENSADA, color: c.entreno }}>{e.hechas}<Text style={{ fontSize: 16, color: c.tintaSuave }}>/{e.total} series</Text></Text>

@@ -45,7 +45,7 @@ npm run dev:mobile
 ## Configurar con Supabase (datos en la nube)
 
 1. Crea un proyecto **nuevo** en https://supabase.com (plan Free). No uses los proyectos de Bitácora.
-2. En *SQL Editor*, ejecuta en orden las cinco migraciones de `supabase/migrations/`
+2. En *SQL Editor*, ejecuta en orden las seis migraciones de `supabase/migrations/`
    (o con la CLI: `supabase link` y `supabase db push`). La segunda crea el
    bucket privado `fotos-progreso` y la función `borrar_mi_cuenta()`.
 3. En *Authentication → Providers*, deja activo **Email**. Si quieres entrar
@@ -116,8 +116,8 @@ Regla del proyecto: **cero vulnerabilidades** (ninguna severidad). `npm run audi
 npm run verificar
 ```
 
-Corre typecheck de todos los paquetes y los tests (core 109, datos 35, backend 20,
-web 35). El mismo chequeo corre en GitHub Actions (`.github/workflows/verificar.yml`). Para revisar que Metro compila la app móvil:
+Corre typecheck de todos los paquetes y los tests (core 119, datos 36, backend 20,
+web 38). El mismo chequeo corre en GitHub Actions (`.github/workflows/verificar.yml`). Para revisar que Metro compila la app móvil:
 
 ```bash
 cd mobile && npx expo export --platform android
@@ -133,6 +133,8 @@ cd mobile && npx expo export --platform android
 - **Cuestionario** (5 pasos): con tus datos, objetivo, deporte, nivel, equipamiento, lesiones, dieta, restricciones y hábitos recomienda uno de **6 planes de alimentación** (flexible, equilibrado, alto en proteína, bajo en carbohidratos, vegetariano, ayuno 16:8) y un **programa de entrenamiento** (7 plantillas), explicando por qué.
 - **Recetas**: 32 recetas con ingredientes, pasos y filtros por dieta y alérgenos; el plan semanal usa solo las compatibles.
 - **Calculadora de calorías**: 75 alimentos base, **Mis alimentos** y **productos envasados** de Open Food Facts (búsqueda por nombre o por **código de barras**, con escáner de cámara en el celular), por gramos o porciones. Si un producto no tiene datos completos, se completa con la etiqueta y queda guardado.
+- **Preparación de hoy** (0–100): con tu sueño, tu energía y tu carga de entreno de 4 semanas te dice si entrenar normal, más suave o hacer descanso activo; también avisa en Entrenar. Es una aproximación sin pulsera (no mide variabilidad cardíaca).
+- **Composición corporal**: % de grasa estimado (método de la Marina de EE.UU.: cintura, cuello, altura y, en mujeres, cadera), masa magra y sus gráficos en Progreso, con su margen de error.
 - **Repetir lo de ayer**: copia con un toque el desayuno, almuerzo, cena o snack del día anterior.
 - **Videos**: cada ejercicio abre la búsqueda de su técnica en YouTube (o un video elegido si se define `video` en la plantilla).
 - **Evolución**: gráficos de peso, cintura, calorías, proteína, entrenos por semana y sueño, con tabla equivalente.
@@ -168,5 +170,10 @@ cd backend && SUPABASE_URL=... SUPABASE_ANON_KEY=... API_URL=https://nutri-api-t
 - Siempre se aplican el mínimo seguro y el déficit máximo del 25 %.
 
 Detalle y casos en `packages/core/src/adaptativo.ts` y sus tests.
+
+### Preparación y composición corporal
+
+- **Preparación** = sueño de anoche (53 %; 7 a 9 h = 100) y energía 1–5 (47 %), multiplicado por un factor de carga: relación entre los minutos entrenados en 7 días y el promedio semanal de 28 días (zona 0,8–1,3 = sin descuento; sobre 1,5 el riesgo de lesión sube y el puntaje queda en 60 como máximo). Alta ≥ 67, media ≥ 34. Fuentes: AASM/SRS 2015 (sueño), Gabbett 2016 (carga aguda/crónica). `packages/core/src/preparacion.ts`.
+- **Grasa corporal** (Hodgdon y Beckett 1984), en pulgadas: hombres 86,010·log10(cintura − cuello) − 70,041·log10(altura) + 36,76; mujeres 163,205·log10(cintura + cadera − cuello) − 97,684·log10(altura) − 78,387. Margen ±4 puntos. Masa magra con el peso más cercano (±7 días). `packages/core/src/composicion.ts`.
 
 Detalle y casos en `packages/core/src/nutricion.ts` y sus tests.

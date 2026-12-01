@@ -97,3 +97,17 @@ describe('repositorio: mis alimentos', () => {
     expect(await repo.listarAlimentosPropios()).toHaveLength(1);
   });
 });
+
+describe('preparación diaria en Hoy', () => {
+  it('se calcula con el sueño y la energía de hoy, y se actualiza al registrarlos', async () => {
+    const repo = crearRepositorioLocal(almacenEnMemoria());
+    await repo.guardarPerfil(perfil);
+    const { result } = renderHook(() => useHoy(), { wrapper: envolver(repo) });
+    await waitFor(() => expect(result.current.vm).not.toBeNull());
+    expect(result.current.vm!.preparacion.estado).toBe('sin_datos');
+    act(() => result.current.guardarRecuperacion({ suenoH: 8, energia: 5 }));
+    await waitFor(() => expect(result.current.vm!.preparacion.nivel).toBe('alta'));
+    act(() => result.current.guardarRecuperacion({ suenoH: 4, energia: 1 }));
+    await waitFor(() => expect(result.current.vm!.preparacion.nivel).toBe('baja'));
+  });
+});

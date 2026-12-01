@@ -87,8 +87,8 @@ describe('medidas', () => {
   });
   it('cambio entre primera y última medida por campo', () => {
     const c = cambiosMedidas([
-      { id: '1', fecha: '2026-11-01', cinturaCm: 88, caderaCm: null, pechoCm: null, brazoCm: 35, musloCm: null },
-      { id: '2', fecha: '2026-11-29', cinturaCm: 85.5, caderaCm: 98, pechoCm: null, brazoCm: null, musloCm: null },
+      { id: '1', fecha: '2026-11-01', cinturaCm: 88, caderaCm: null, pechoCm: null, brazoCm: 35, musloCm: null, cuelloCm: null },
+      { id: '2', fecha: '2026-11-29', cinturaCm: 85.5, caderaCm: 98, pechoCm: null, brazoCm: null, musloCm: null, cuelloCm: null },
     ]);
     expect(c.find((x) => x.k === 'cinturaCm')).toMatchObject({ actual: 85.5, cambio: -2.5 });
     expect(c.find((x) => x.k === 'caderaCm')).toMatchObject({ actual: 98, cambio: null });

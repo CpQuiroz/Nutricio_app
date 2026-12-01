@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import {
   aplicarCuestionario,
   calcularPlan,
+  faltanParaComposicion,
+  serieComposicion,
   consejosPara,
   generarPlanSemanal,
   inicioSemana,
@@ -243,6 +245,8 @@ export function useEvolucion() {
     return {
       peso: tendenciaSemanal(pesos).map((x) => ({ fecha: x.semana, valor: x.pesoKg })),
       cintura: medidas.filter((m) => m.cinturaCm !== null).map((m) => ({ fecha: m.fecha, valor: m.cinturaCm! })),
+      composicion: perfil ? serieComposicion({ sexo: perfil.sexo, alturaCm: perfil.alturaCm, medidas, pesos }) : [],
+      faltanComposicion: perfil ? faltanParaComposicion(perfil.sexo, [...medidas].sort((a, b) => a.fecha.localeCompare(b.fecha)).at(-1) ?? null) : [],
       kcal: porDia.map((x) => ({ fecha: x.fecha, valor: x.tot.kcal })),
       proteina: porDia.map((x) => ({ fecha: x.fecha, valor: Math.round(x.tot.proteinaG) })),
       entrenos: semanas.map((s) => ({ fecha: s, valor: sesiones.filter((x) => x.estado === 'hecha' && x.fecha >= s && x.fecha <= sumarDias(s, 6)).length })),

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   calcularPlan,
+  calcularPreparacion,
   diaDelMes,
   diasDeLaSemana,
   inicioSemana,
@@ -48,7 +49,7 @@ export function useHoy() {
     const [perfil, pref] = await Promise.all([repo.obtenerPerfil(), repo.obtenerPreferencias()]);
     const [comidas, sesiones, recs, hechas] = await Promise.all([
       repo.listarComidas(hoy, hoy),
-      repo.listarSesiones(hoy, hoy),
+      repo.listarSesiones(sumarDias(hoy, -28), hoy),
       repo.listarRecuperacion(hoy, hoy),
       repo.obtenerMejorasHechas(hoy),
     ]);
@@ -58,7 +59,8 @@ export function useHoy() {
       pref,
       resumen,
       comidas,
-      sesion: sesiones[0] ?? null,
+      sesion: sesiones.find((x) => x.fecha === hoy) ?? null,
+      sesiones28: sesiones.filter((x) => x.fecha < hoy),
       recuperacion: recs[0] ?? ({ fecha: hoy, suenoH: null, pasos: null, energia: null } as Recuperacion),
       hechas,
     };
@@ -88,6 +90,7 @@ export function useHoy() {
       recuperacion: d.recuperacion,
       planAlimentacion: planPorId(d.pref?.planAlimentacion ?? 'flexible').nombre,
       sinCuestionario: !d.pref,
+      preparacion: calcularPreparacion({ hoy, recuperacion: [d.recuperacion], sesiones: d.sesiones28 }),
     };
   }, [d, hoy]);
 
@@ -237,8 +240,8 @@ export function useEntrenar() {
   const [plantillaElegida, setPlantillaElegida] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<number>(-1);
   const r = useRecurso(async () => {
-    const [perfil, sesiones, pref] = await Promise.all([repo.obtenerPerfil(), repo.listarSesiones(sumarDias(hoy, -27), hoy), repo.obtenerPreferencias()]);
-    return { perfil, sesiones, pref };
+    const [perfil, sesiones, pref, recs] = await Promise.all([repo.obtenerPerfil(), repo.listarSesiones(sumarDias(hoy, -28), hoy), repo.obtenerPreferencias(), repo.listarRecuperacion(hoy, hoy)]);
+    return { perfil, sesiones, pref, recs };
   }, [repo, hoy]);
 
   const d = r.datos;
@@ -320,6 +323,7 @@ export function useEntrenar() {
     error: r.error,
     recargar: r.recargar,
     sinPerfil: r.estado === 'listo' && !perfil,
+    preparacion: d ? calcularPreparacion({ hoy, recuperacion: d.recs, sesiones: d.sesiones.filter((x) => x.fecha < hoy) }) : null,
     esDescanso: r.estado === 'listo' && !!perfil && !plantilla,
     semana,
     diasPlanificados: perfil ? perfil.diasSemana.filter(Boolean).length : 0,
