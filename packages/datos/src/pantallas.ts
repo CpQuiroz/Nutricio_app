@@ -395,8 +395,9 @@ export function useComidas() {
   const { repo, hoy } = useApp();
   const accion = useAccion();
   const r = useRecurso(async () => {
-    const [perfil, comidas, agua, pref] = await Promise.all([repo.obtenerPerfil(), repo.listarComidas(hoy, hoy), repo.obtenerAgua(hoy), repo.obtenerPreferencias()]);
-    return { perfil, comidas, agua, pref };
+    const ayer = sumarDias(hoy, -1);
+    const [perfil, comidas, agua, pref, deAyer] = await Promise.all([repo.obtenerPerfil(), repo.listarComidas(hoy, hoy), repo.obtenerAgua(hoy), repo.obtenerPreferencias(), repo.listarComidas(ayer, ayer)]);
+    return { perfil, comidas, agua, pref, deAyer };
   }, [repo, hoy]);
 
   const d = r.datos;
@@ -404,8 +405,20 @@ export function useComidas() {
   const tot = sumarComidas(d?.comidas ?? []);
   const secciones = MOMENTOS.map((m) => {
     const items = (d?.comidas ?? []).filter((c) => c.momento === m.id);
-    return { ...m, items, kcal: items.reduce((a, c) => a + c.kcal, 0) };
+    const ayer = (d?.deAyer ?? []).filter((c) => c.momento === m.id);
+    return { ...m, items, kcal: items.reduce((a, c) => a + c.kcal, 0), ayer: { cantidad: ayer.length, kcal: ayer.reduce((a, c) => a + c.kcal, 0) } };
   });
+
+  /** Copia a hoy las comidas de ayer de ese momento (p. ej. el mismo desayuno). */
+  const copiarDeAyer = async (momento: Momento): Promise<boolean> => {
+    const fuente = (d?.deAyer ?? []).filter((c) => c.momento === momento);
+    if (!fuente.length) return false;
+    return accion.ejecutar(async () => {
+      const nuevas: Comida[] = [];
+      for (const { id: _id, fecha: _f, ...c } of fuente) nuevas.push(await repo.agregarComida({ ...c, fecha: hoy }));
+      r.actualizar((x) => ({ ...x, comidas: [...x.comidas, ...nuevas] }));
+    });
+  };
 
   const agregar = async (momento: Momento, b: BorradorComida): Promise<boolean> => {
     const num = (v: string) => (v.trim() ? Math.round(Number(v.replace(',', '.')) * 10) / 10 : 0);
@@ -444,6 +457,7 @@ export function useComidas() {
     vasos: d?.agua.vasos ?? 0,
     agregar,
     borrar,
+    copiarDeAyer,
     cambiarAgua,
     guardando: accion.ocupado,
     errorAccion: accion.error,

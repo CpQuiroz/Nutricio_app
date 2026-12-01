@@ -17,6 +17,7 @@ import { Consejos } from './pantallas/Consejos';
 import { Cuestionario } from './pantallas/Cuestionario';
 import { Programas } from './pantallas/Programas';
 import { Recetas } from './pantallas/Recetas';
+import { MisAlimentos } from './pantallas/MisAlimentos';
 
 function rutaDesdeHash(): Ruta {
   const id = window.location.hash.replace(/^#\/?/, '');
@@ -50,6 +51,7 @@ export function Pantallas({ alCerrarSesion, correo }: { alCerrarSesion?: () => v
         {ruta === 'plan' && <PlanComidas key="plan" />}
         {ruta === 'cuestionario' && <Cuestionario key="cuestionario" />}
         {ruta === 'recetas' && <Recetas key="recetas" />}
+        {ruta === 'mis-alimentos' && <MisAlimentos key="mis-alimentos" />}
         {ruta === 'programas' && <Programas key="programas" />}
         {ruta === 'consejos' && <Consejos key="consejos" />}
         {ruta === 'entrenar' && <Entrenar key="entrenar" />}

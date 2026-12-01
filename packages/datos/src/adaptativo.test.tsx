@@ -81,3 +81,19 @@ describe('useRevisionSemanal', () => {
     expect(result.current.revision?.texto).toMatch(/registra/);
   });
 });
+
+describe('repositorio: mis alimentos', () => {
+  it('guarda, reemplaza por código de barras y borra', async () => {
+    const repo = crearRepositorioLocal(almacenEnMemoria());
+    const base = { nombre: 'Leche Descremada', marca: 'Colun', codigo: '7802920106168', kcal: 34, proteinaG: 3.3, carbosG: 4.8, grasasG: 0.1, porcionNombre: '200ml', porcionG: 200 };
+    const a = await repo.guardarAlimentoPropio(base);
+    const b = await repo.guardarAlimentoPropio({ ...base, kcal: 35 });
+    expect(b.id).toBe(a.id);
+    await repo.guardarAlimentoPropio({ ...base, codigo: null, nombre: 'Pan amasado' });
+    const lista = await repo.listarAlimentosPropios();
+    expect(lista.map((x) => x.nombre)).toEqual(['Leche Descremada', 'Pan amasado']);
+    expect(lista[0]!.kcal).toBe(35);
+    await repo.borrarAlimentoPropio(a.id);
+    expect(await repo.listarAlimentosPropios()).toHaveLength(1);
+  });
+});

@@ -1,4 +1,4 @@
-import { sumarDias, type Agua, type Comida, type Medida, type Mensaje, type Perfil, type Preferencias, type Recuperacion, type RegistroPeso, type Sesion } from '@nutri/core';
+import { sumarDias, type AlimentoPropio, type Agua, type Comida, type Medida, type Mensaje, type Perfil, type Preferencias, type Recuperacion, type RegistroPeso, type Sesion } from '@nutri/core';
 import { nuevoId, type FotoProgreso, type PlanGuardado, type Repositorio } from './repositorio';
 
 // Repositorio local ("modo demo"): guarda todo en un JSON dentro de
@@ -21,6 +21,7 @@ interface Db {
   mejoras: Record<string, boolean[]>;
   mensajes: Mensaje[];
   medidas: Medida[];
+  alimentos?: AlimentoPropio[];
   fotos: FotoProgreso[];
   planes: Record<string, PlanGuardado>;
 }
@@ -150,6 +151,18 @@ export function crearRepositorioLocal(almacen: Almacen, opciones: { semilla?: Db
 
     listarAgua: async (desde, hasta) => (await cargar()).agua.filter((a) => entre(a.fecha, desde, hasta)),
 
+    listarAlimentosPropios: async () => [...((await cargar()).alimentos ?? [])].sort((a, b) => a.nombre.localeCompare(b.nombre)),
+    guardarAlimentoPropio: async (a) => {
+      let guardado!: AlimentoPropio;
+      await mutar((db) => {
+        const lista = db.alimentos ?? [];
+        const previo = a.codigo ? lista.find((x) => x.codigo === a.codigo) : undefined;
+        guardado = { ...a, id: previo?.id ?? nuevoId() };
+        db.alimentos = [...lista.filter((x) => x.id !== guardado.id), guardado];
+      });
+      return guardado;
+    },
+    borrarAlimentoPropio: (id) => mutar((db) => void (db.alimentos = (db.alimentos ?? []).filter((x) => x.id !== id))),
     listarMedidas: async () => [...(await cargar()).medidas].sort((a, b) => a.fecha.localeCompare(b.fecha)),
     guardarMedida: (fecha, v) =>
       mutar((db) => {

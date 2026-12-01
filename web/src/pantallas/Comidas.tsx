@@ -1,9 +1,10 @@
 import { useId, useState } from 'react';
 import { Calculator, Minus, Plus, X } from 'lucide-react';
-import { ALIMENTOS_FRECUENTES, buscarAlimento, buscarAlimentos, calcularAlimento, fechaLarga, formatearNumero, type AlimentoBase, type Momento } from '@nutri/core';
-import { BORRADOR_VACIO, useApp, useComidas, validarComida, VASOS_META, type BorradorComida, type ErroresComida } from '@nutri/datos';
+import { ALIMENTOS_FRECUENTES, BORRADOR_ALIMENTO_VACIO, buscarAlimento, calcularAlimento, fechaLarga, formatearNumero, FUENTE_OPEN_FOOD_FACTS, productoABorrador, propioAProducto, type BorradorAlimento, type Momento, type Producto } from '@nutri/core';
+import { BORRADOR_VACIO, useApp, useBuscadorAlimentos, useComidas, validarComida, VASOS_META, type BorradorComida, type ErroresComida } from '@nutri/datos';
 import { AvisoAccion, Barra, Cabecera, Cargando, ErrorCarga } from '../componentes/comunes';
 import { Confirmar } from '../componentes/Confirmar';
+import { FormAlimento } from '../componentes/FormAlimento';
 
 export function Comidas() {
   const { hoy } = useApp();
@@ -56,6 +57,7 @@ export function Comidas() {
           <div className="acciones">
             <a href="#/plan" className="btn btn-borde-nutricion" style={{ flex: 1 }}>Plan y lista de compras</a>
             <a href="#/recetas" className="btn btn-borde-nutricion" style={{ flex: 1 }}>Recetas</a>
+            <a href="#/mis-alimentos" className="btn btn-borde-nutricion" style={{ flex: 1 }}>Mis alimentos</a>
           </div>
 
           {c.diaVacio && (
@@ -115,7 +117,17 @@ export function Comidas() {
                   ))}
                 </div>
               ) : (
-                abierta !== s.id && <p className="vacio-punteado">Sin registros en {s.nombre.toLowerCase()}.</p>
+                abierta !== s.id && (
+                  <div className="vacio-punteado" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                    <span>Sin registros en {s.nombre.toLowerCase()}.</span>
+                    {s.ayer.cantidad > 0 && (
+                      <button type="button" className="btn btn-chico btn-neutro" disabled={c.guardando} onClick={() => void c.copiarDeAyer(s.id)}
+                        aria-label={`Repetir ${s.nombre.toLowerCase()} de ayer: ${s.ayer.cantidad} ${s.ayer.cantidad === 1 ? 'registro' : 'registros'}, ${formatearNumero(s.ayer.kcal)} kcal`}>
+                        Repetir lo de ayer ({formatearNumero(s.ayer.kcal)} kcal)
+                      </button>
+                    )}
+                  </div>
+                )
               )}
             </section>
           ))}
@@ -201,18 +213,28 @@ function FormComida({ momento, guardando, alCancelar, alGuardar }: { momento: st
 }
 
 /** Busca un alimento, pide la cantidad y calcula calorías y macros. */
-function Calculadora({ alUsar }: { alUsar: (c: { nombre: string; kcal: number; proteinaG: number; carbosG: number; grasasG: number }) => void }) {
+function Origen({ p }: { p: Producto }) {
+  const texto = p.origen === 'propio' ? 'Mío' : p.origen === 'openfoodfacts' ? (p.marca ?? 'Producto') : null;
+  return texto ? <span className="chico suave"> · {texto}</span> : null;
+}
+
+function FilaProducto({ p, alElegir }: { p: Producto; alElegir: (p: Producto) => void }) {
+  return (
+    <button type="button" className="mejora" style={{ alignItems: 'center' }} onClick={() => alElegir(p)}>
+      <span className="fila-texto" style={{ flex: 1 }}>
+        <span>{p.nombre}<Origen p={p} /></span>
+        <span className="chico suave">
+          {p.faltantes.length ? 'Faltan datos: los completas antes de usarlo' : `${p.kcal} kcal por 100 g${p.porcion.gramos !== 100 || p.porcion.nombre !== '100 g' ? ` · ${p.porcion.nombre} = ${p.porcion.gramos} g` : ''}`}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/** Calculadora: busca en mis alimentos, la base y productos envasados (texto o código de barras). */
+export function Calculadora({ alUsar }: { alUsar: (c: { nombre: string; kcal: number; proteinaG: number; carbosG: number; grasasG: number }) => void }) {
   const id = useId();
   const [abierta, setAbierta] = useState(false);
-  const [texto, setTexto] = useState('');
-  const [elegido, setElegido] = useState<AlimentoBase | null>(null);
-  const [cantidad, setCantidad] = useState('1');
-  const [unidad, setUnidad] = useState<'porcion' | 'g'>('porcion');
-  const resultados = elegido ? [] : buscarAlimentos(texto);
-  const n = Number(cantidad.replace(',', '.'));
-  const valida = Number.isFinite(n) && n > 0 && n <= (unidad === 'g' ? 3000 : 20);
-  const calc = elegido && valida ? calcularAlimento(elegido, n, unidad) : null;
-
   if (!abierta) {
     return (
       <button type="button" className="btn btn-chico btn-borde-nutricion" onClick={() => setAbierta(true)}>
@@ -220,28 +242,100 @@ function Calculadora({ alUsar }: { alUsar: (c: { nombre: string; kcal: number; p
       </button>
     );
   }
+  return <CalculadoraAbierta id={id} alUsar={(c) => { alUsar(c); setAbierta(false); }} alCerrar={() => setAbierta(false)} />;
+}
+
+function CalculadoraAbierta({ id, alUsar, alCerrar }: { id: string; alUsar: (c: { nombre: string; kcal: number; proteinaG: number; carbosG: number; grasasG: number }) => void; alCerrar: () => void }) {
+  const b = useBuscadorAlimentos();
+  const [texto, setTexto] = useState('');
+  const [codigo, setCodigo] = useState('');
+  const [msgCodigo, setMsgCodigo] = useState<string | null>(null);
+  const [buscandoCodigo, setBuscandoCodigo] = useState(false);
+  const [elegido, setElegido] = useState<Producto | null>(null);
+  const [completar, setCompletar] = useState<{ borrador: BorradorAlimento; aviso: string } | null>(null);
+  const [guardado, setGuardado] = useState<string | null>(null);
+  const [cantidad, setCantidad] = useState('1');
+  const [unidad, setUnidad] = useState<'porcion' | 'g'>('porcion');
+
+  const elegir = (p: Producto) => {
+    setGuardado(null);
+    if (p.faltantes.length) {
+      setCompletar({ borrador: productoABorrador(p), aviso: `A "${p.nombre}" le faltan datos o tiene valores dudosos en la base. Revísalos con la etiqueta del envase y guárdalo en tus alimentos.` });
+      return;
+    }
+    setElegido(p);
+    setCantidad('1');
+    setUnidad('porcion');
+  };
+  const buscarCodigo = async () => {
+    setBuscandoCodigo(true);
+    setMsgCodigo(null);
+    const r = await b.buscarCodigo(codigo);
+    setBuscandoCodigo(false);
+    if (r.error) return setMsgCodigo(r.error);
+    if (r.producto) return elegir(r.producto);
+    setCompletar({ borrador: { ...BORRADOR_ALIMENTO_VACIO, codigo: codigo.replace(/\D/g, '') }, aviso: 'Este código no está en la base de productos. Guárdalo con los datos de la etiqueta y la próxima vez lo encontrarás al tiro.' });
+  };
+
+  if (completar) {
+    return (
+      <FormAlimento inicial={completar.borrador} aviso={completar.aviso} textoGuardar="Guardar y usar" ocupado={b.ocupado} alCancelar={() => setCompletar(null)}
+        alGuardar={async (br) => {
+          const r = await b.guardarPropio(br);
+          if (r.guardado) { setCompletar(null); setElegido(propioAProducto(r.guardado)); setCantidad('1'); setUnidad('porcion'); setGuardado('Guardado en Mis alimentos.'); }
+          return r.errores;
+        }} />
+    );
+  }
+
+  const n = Number(cantidad.replace(',', '.'));
+  const valida = Number.isFinite(n) && n > 0 && n <= (unidad === 'g' ? 3000 : 20);
+  const calc = elegido && valida ? calcularAlimento(elegido, n, unidad) : null;
+  const locales = elegido ? [] : b.locales(texto);
+
   return (
     <div className="seccion" style={{ padding: 12, borderRadius: 12, background: 'var(--c-fondo)' }} role="group" aria-label="Calculadora de calorías">
+      <AvisoAccion mensaje={b.errorAccion} alCerrar={b.limpiarError} />
       {!elegido ? (
         <>
           <div className="campo">
-            <label htmlFor={`${id}-buscar`}>Buscar alimento</label>
-            <input id={`${id}-buscar`} type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Ej.: arroz, pollo, plátano" autoComplete="off" />
+            <label htmlFor={`${id}-buscar`}>Buscar alimento o producto</label>
+            <input id={`${id}-buscar`} type="search" value={texto} maxLength={60} autoComplete="off" placeholder="Ej.: arroz, yogur, galletas"
+              onChange={(e) => { setTexto(e.target.value); b.limpiarInternet(); }} />
           </div>
-          {texto.trim().length >= 2 && resultados.length === 0 && <p className="chico suave">No lo encontramos. Escribe los valores a mano más abajo.</p>}
-          {resultados.length > 0 && (
-            <div className="lista" style={{ padding: 0 }}>
-              {resultados.map((a) => (
-                <button key={a.id} type="button" className="mejora" style={{ alignItems: 'center' }} onClick={() => { setElegido(a); setCantidad('1'); setUnidad('porcion'); }}>
-                  <span className="fila-texto" style={{ flex: 1 }}><span>{a.nombre}</span><span className="chico suave">{a.kcal} kcal por 100 g · {a.porcion.nombre} = {a.porcion.gramos} g</span></span>
-                </button>
-              ))}
-            </div>
+          {locales.length > 0 && <div className="lista" style={{ padding: 0 }}>{locales.map((p) => <FilaProducto key={p.id} p={p} alElegir={elegir} />)}</div>}
+          {texto.trim().length >= 2 && b.internetDisponible && b.red === 'inactivo' && (
+            <button type="button" className="btn btn-chico btn-borde-nutricion" onClick={() => void b.buscarEnInternet(texto)}>Buscar «{texto.trim()}» en productos envasados</button>
           )}
+          {b.red === 'buscando' && <p className="chico suave" role="status">Buscando productos…</p>}
+          {b.red === 'error' && <p className="chico" role="alert">{b.errorRed}</p>}
+          {b.red === 'listo' && (b.enInternet.length ? (
+            <>
+              <div className="lista" style={{ padding: 0 }} aria-label="Productos envasados">{b.enInternet.map((p) => <FilaProducto key={p.id} p={p} alElegir={elegir} />)}</div>
+              <p className="meta">Datos de productos: {FUENTE_OPEN_FOOD_FACTS}. Pueden tener errores: compáralos con la etiqueta.</p>
+            </>
+          ) : <p className="chico suave" role="status">No encontramos productos con ese nombre. Prueba con menos palabras o usa el código de barras.</p>)}
+          {texto.trim().length >= 2 && locales.length === 0 && !b.internetDisponible && <p className="chico suave">No lo encontramos. Guárdalo en Mis alimentos o escribe los valores a mano más abajo.</p>}
+
+          <div className="campo">
+            <label htmlFor={`${id}-codigo`}>Código de barras</label>
+            <div className="acciones" style={{ flexWrap: 'nowrap' }}>
+              <input id={`${id}-codigo`} inputMode="numeric" autoComplete="off" maxLength={14} value={codigo} placeholder="13 dígitos bajo las barras"
+                aria-describedby={msgCodigo ? `${id}-codigo-e` : undefined} onChange={(e) => { setCodigo(e.target.value.replace(/\D/g, '')); setMsgCodigo(null); }} />
+              <button type="button" className="btn btn-chico btn-borde-nutricion" style={{ flex: 'none' }} disabled={codigo.length < 8 || buscandoCodigo} onClick={() => void buscarCodigo()}>
+                {buscandoCodigo ? 'Buscando…' : 'Buscar'}
+              </button>
+            </div>
+            {msgCodigo && <span id={`${id}-codigo-e`} className="error" role="alert">{msgCodigo}</span>}
+          </div>
+          <div className="acciones">
+            <button type="button" className="enlace" style={{ background: 'none', border: 'none', padding: 0 }} onClick={() => setCompletar({ borrador: { ...BORRADOR_ALIMENTO_VACIO, nombre: texto.trim() }, aviso: '' })}>Crear un alimento nuevo</button>
+            <button type="button" className="enlace" style={{ background: 'none', border: 'none', padding: 0 }} onClick={alCerrar}>Cerrar calculadora</button>
+          </div>
         </>
       ) : (
         <>
-          <div className="seccion-cab"><span className="fuerte">{elegido.nombre}</span>
+          <div className="seccion-cab"><span className="fuerte">{elegido.nombre}<Origen p={elegido} /></span>
             <button type="button" className="enlace" style={{ background: 'none', border: 'none', padding: 0 }} onClick={() => setElegido(null)}>Cambiar</button></div>
           <div className="campos">
             <div className="campo">
@@ -263,7 +357,17 @@ function Calculadora({ alUsar }: { alUsar: (c: { nombre: string; kcal: number; p
               <strong>{formatearNumero(calc.kcal)} kcal</strong> · {formatearNumero(calc.proteinaG, 1)} g proteína · {formatearNumero(calc.carbosG, 1)} g carbos · {formatearNumero(calc.grasasG, 1)} g grasas ({calc.gramos} g)
             </p>
           )}
-          <button type="button" className="btn btn-nutricion btn-chico" disabled={!calc} onClick={() => { if (calc) { alUsar(calc); setAbierta(false); setElegido(null); setTexto(''); } }}>Usar estos valores</button>
+          {elegido.origen === 'openfoodfacts' && <p className="meta">Fuente: {FUENTE_OPEN_FOOD_FACTS}.</p>}
+          {guardado && <p role="status" className="ok-texto">{guardado}</p>}
+          <div className="acciones">
+            <button type="button" className="btn btn-nutricion btn-chico" disabled={!calc} onClick={() => { if (calc) alUsar(calc); }}>Usar estos valores</button>
+            {elegido.origen === 'openfoodfacts' && (
+              <button type="button" className="btn btn-neutro btn-chico" disabled={b.ocupado} onClick={async () => {
+                const r = await b.guardarPropio(productoABorrador(elegido));
+                if (r.guardado) { setElegido(propioAProducto(r.guardado)); setGuardado('Guardado en Mis alimentos.'); }
+              }}>Guardar en mis alimentos</button>
+            )}
+          </div>
         </>
       )}
     </div>

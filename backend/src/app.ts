@@ -2,6 +2,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { z } from 'zod';
 import { detectarRiesgo, responderIntencion, responderTexto, type ResumenSemana } from '@nutri/core';
 import type { ProveedorLLM } from './llm.js';
+import { ErrorCatalogo, limitador, type Catalogo } from './catalogo.js';
 
 // API del asistente. Sin estado propio: valida la sesión de Supabase, aplica
 // un límite diario por usuario y responde con reglas (gratis) o, si está
@@ -14,7 +15,14 @@ export interface Dependencias {
   limiteDiario: number;
   origenesPermitidos: string[];
   ahora?: () => Date;
+  /** Productos envasados (Open Food Facts). Sin catálogo, las rutas /alimentos responden 503. */
+  catalogo?: Catalogo | null;
 }
+
+const esquemaBusqueda = z.object({ q: z.string().trim().min(2).max(60) });
+const esquemaCodigo = z.object({ codigo: z.string().regex(/^\d{8}$|^\d{12,14}$/) });
+/** Consultas al catálogo por persona y hora (además del límite global del catálogo). */
+const CATALOGO_POR_HORA = 120;
 
 const esquemaEntrada = z.object({
   texto: z.string().trim().min(1).max(1000),
@@ -24,6 +32,8 @@ const esquemaEntrada = z.object({
   resumen: z.object({ plan: z.object({ kcalObjetivo: z.number(), proteinaG: z.number() }).passthrough() }).passthrough(),
   historial: z.array(z.object({ rol: z.enum(['usuario', 'asistente']), texto: z.string().max(4000) })).max(20).default([]),
 });
+
+class RespuestaInvalida extends Error {}
 
 export function crearApp(dep: Dependencias) {
   const app = express();
@@ -59,11 +69,43 @@ export function crearApp(dep: Dependencias) {
     res.json({ ok: true, llm: dep.llm ? dep.llm.nombre : 'reglas' });
   });
 
+  const usuario = async (req: Request): Promise<string | null> => {
+    const auth = req.header('authorization') ?? '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+    return token ? dep.verificarToken(token) : null;
+  };
+
+  // ── Catálogo de productos (Open Food Facts) ──
+  const cuotas = new Map<string, () => boolean>();
+  const catalogo = (manejar: (req: Request, c: Catalogo) => Promise<unknown>) => async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = await usuario(req);
+      if (!userId) return void res.status(401).json({ error: 'Tu sesión expiró. Vuelve a ingresar.' });
+      if (!dep.catalogo) return void res.status(503).json({ error: 'La búsqueda de productos no está disponible.' });
+      let cuota = cuotas.get(userId);
+      if (!cuota) cuotas.set(userId, (cuota = limitador(CATALOGO_POR_HORA, 60 * 60 * 1000)));
+      if (!cuota()) return void res.status(429).json({ error: 'Hiciste muchas búsquedas en la última hora. Intenta más tarde.' });
+      res.json(await manejar(req, dep.catalogo));
+    } catch (e) {
+      if (e instanceof ErrorCatalogo) return void res.status(e.tipo === 'limite' ? 429 : 503).json({ error: e.message });
+      if (e instanceof RespuestaInvalida) return void res.status(400).json({ error: e.message });
+      next(e);
+    }
+  };
+  app.get('/alimentos/codigo/:codigo', catalogo(async (req, c) => {
+    const p = esquemaCodigo.safeParse(req.params);
+    if (!p.success) throw new RespuestaInvalida('El código de barras tiene 8, 12, 13 o 14 dígitos.');
+    return { producto: await c.porCodigo(p.data.codigo) };
+  }));
+  app.get('/alimentos/buscar', catalogo(async (req, c) => {
+    const p = esquemaBusqueda.safeParse(req.query);
+    if (!p.success) throw new RespuestaInvalida('Escribe entre 2 y 60 caracteres para buscar.');
+    return { productos: await c.buscar(p.data.q) };
+  }));
+
   app.post('/asistente/mensaje', async (req, res, next) => {
     try {
-      const auth = req.header('authorization') ?? '';
-      const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
-      const userId = token ? await dep.verificarToken(token) : null;
+      const userId = await usuario(req);
       if (!userId) return void res.status(401).json({ error: 'Tu sesión expiró. Vuelve a ingresar.' });
 
       const p = esquemaEntrada.safeParse(req.body);

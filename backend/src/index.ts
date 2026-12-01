@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { crearApp } from './app.js';
 import { proveedorAnthropic } from './llm.js';
+import { catalogoOpenFoodFacts } from './catalogo.js';
 
 const requerida = (k: string): string => {
   const v = process.env[k];
@@ -28,6 +29,7 @@ const app = crearApp({
   },
   llm: usarLLM ? proveedorAnthropic({ modelo: process.env.ASISTENTE_MODELO ?? 'claude-opus-5-5' }) : null,
   limiteDiario: Number(process.env.ASISTENTE_LIMITE_DIARIO ?? 20),
+  catalogo: catalogoOpenFoodFacts(),
   origenesPermitidos: (process.env.ORIGENES_PERMITIDOS ?? 'http://localhost:5173').split(',').map((s) => s.trim()),
 });
 

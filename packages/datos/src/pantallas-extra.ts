@@ -217,12 +217,12 @@ export function useCuenta() {
     const ok = await accion.ejecutar(async () => {
       const desde = '1900-01-01';
       const hasta = '2999-12-31';
-      const [perfil, pesos, comidas, agua, sesiones, recuperacion, medidas, fotos, mensajes] = await Promise.all([
-        repo.obtenerPerfil(), repo.listarPesos(desde), repo.listarComidas(desde, hasta), repo.listarAgua(desde, hasta),
+      const [perfil, preferencias, alimentosPropios, pesos, comidas, agua, sesiones, recuperacion, medidas, fotos, mensajes] = await Promise.all([
+        repo.obtenerPerfil(), repo.obtenerPreferencias(), repo.listarAlimentosPropios(), repo.listarPesos(desde), repo.listarComidas(desde, hasta), repo.listarAgua(desde, hasta),
         repo.listarSesiones(desde, hasta), repo.listarRecuperacion(desde, hasta), repo.listarMedidas(), repo.listarFotos(), repo.listarMensajes(10000),
       ]);
       json = JSON.stringify(
-        { exportadoEn: new Date().toISOString(), perfil, pesos, comidas, agua, sesiones, recuperacion, medidas, fotos: fotos.map(({ id, fecha }) => ({ id, fecha })), mensajes },
+        { exportadoEn: new Date().toISOString(), perfil, preferencias, alimentosPropios, pesos, comidas, agua, sesiones, recuperacion, medidas, fotos: fotos.map(({ id, fecha }) => ({ id, fecha })), mensajes },
         null,
         2,
       );

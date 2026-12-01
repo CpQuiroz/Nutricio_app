@@ -14,3 +14,4 @@ export * from './programas';
 export * from './consejos';
 export * from './cuestionario';
 export * from './adaptativo';
+export * from './productos';

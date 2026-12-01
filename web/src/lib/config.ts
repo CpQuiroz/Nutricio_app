@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { hoyISO, tema } from '@nutri/core';
 import {
   asistenteHttp,
+  catalogoHttp,
   asistenteLocal,
   crearRepositorioLocal,
   crearRepositorioSupabase,
@@ -48,6 +49,7 @@ export function crearContexto(): ContextoApp {
   return {
     repo: crearRepositorioSupabase(supabase),
     asistente: URL_API ? asistenteHttp(URL_API, token) : asistenteLocal(),
+    catalogo: URL_API ? catalogoHttp(URL_API, token) : null,
     hoy,
     modo: 'nube',
   };

@@ -19,6 +19,7 @@ import { PlanComidas } from './src/pantallas/PlanComidas';
 import { Progreso } from './src/pantallas/Progreso';
 import { Cuestionario } from './src/pantallas/Cuestionario';
 import { Consejos, Programas, Recetas } from './src/pantallas/Biblioteca';
+import { MisAlimentos } from './src/pantallas/MisAlimentos';
 import { color as c, NavCtx, PADRE, type Pestana, type Ruta } from './src/ui';
 
 const TABS: { id: Pestana; nombre: string; Icono: typeof Sun }[] = [
@@ -49,6 +50,7 @@ function Pantallas({ alCerrarSesion, correo }: { alCerrarSesion?: () => void; co
           {ruta === 'plan' && <PlanComidas key="plan" />}
           {ruta === 'cuestionario' && <Cuestionario key="cuestionario" />}
           {ruta === 'recetas' && <Recetas key="recetas" />}
+          {ruta === 'mis-alimentos' && <MisAlimentos key="mis-alimentos" />}
           {ruta === 'programas' && <Programas key="programas" />}
           {ruta === 'consejos' && <Consejos key="consejos" />}
           {ruta === 'entrenar' && <Entrenar key="entrenar" />}

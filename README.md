@@ -45,7 +45,7 @@ npm run dev:mobile
 ## Configurar con Supabase (datos en la nube)
 
 1. Crea un proyecto **nuevo** en https://supabase.com (plan Free). No uses los proyectos de Bitácora.
-2. En *SQL Editor*, ejecuta en orden las cuatro migraciones de `supabase/migrations/`
+2. En *SQL Editor*, ejecuta en orden las cinco migraciones de `supabase/migrations/`
    (o con la CLI: `supabase link` y `supabase db push`). La segunda crea el
    bucket privado `fotos-progreso` y la función `borrar_mi_cuenta()`.
 3. En *Authentication → Providers*, deja activo **Email**. Si quieres entrar
@@ -59,6 +59,13 @@ npm run dev:mobile
 
 La anon key es pública por diseño; la seguridad la da RLS (cada fila solo la
 ve su dueño). **Nunca** uses la `service_role` key en web, móvil ni en esta API.
+
+## Productos envasados (Open Food Facts)
+
+La API (`backend/src/catalogo.ts`) consulta [Open Food Facts](https://openfoodfacts.org) (gratis, licencia ODbL) en
+nombre de la app: `GET /alimentos/codigo/:codigo` y `GET /alimentos/buscar?q=`, con sesión obligatoria, entrada
+validada, caché de 24 h, límite global de 10 búsquedas por minuto (regla de Open Food Facts) y 120 consultas por
+persona por hora. Solo se envía el código o el texto buscado; ningún dato personal. La app cita la fuente.
 
 ## API del asistente (Render)
 
@@ -109,8 +116,8 @@ Regla del proyecto: **cero vulnerabilidades** (ninguna severidad). `npm run audi
 npm run verificar
 ```
 
-Corre typecheck de todos los paquetes y los tests (core 98, datos 29, backend 10,
-web 30). El mismo chequeo corre en GitHub Actions (`.github/workflows/verificar.yml`). Para revisar que Metro compila la app móvil:
+Corre typecheck de todos los paquetes y los tests (core 109, datos 35, backend 20,
+web 35). El mismo chequeo corre en GitHub Actions (`.github/workflows/verificar.yml`). Para revisar que Metro compila la app móvil:
 
 ```bash
 cd mobile && npx expo export --platform android
@@ -125,7 +132,8 @@ cd mobile && npx expo export --platform android
 - **Asistente**: reporte semanal, mejoras, preguntas rápidas y abiertas; nunca da consejo médico. Subpantalla **Consejos** personalizados de alimentación, salud, descanso y estado físico.
 - **Cuestionario** (5 pasos): con tus datos, objetivo, deporte, nivel, equipamiento, lesiones, dieta, restricciones y hábitos recomienda uno de **6 planes de alimentación** (flexible, equilibrado, alto en proteína, bajo en carbohidratos, vegetariano, ayuno 16:8) y un **programa de entrenamiento** (7 plantillas), explicando por qué.
 - **Recetas**: 32 recetas con ingredientes, pasos y filtros por dieta y alérgenos; el plan semanal usa solo las compatibles.
-- **Calculadora de calorías**: 75 alimentos por 100 g, por gramos o porciones.
+- **Calculadora de calorías**: 75 alimentos base, **Mis alimentos** y **productos envasados** de Open Food Facts (búsqueda por nombre o por **código de barras**, con escáner de cámara en el celular), por gramos o porciones. Si un producto no tiene datos completos, se completa con la etiqueta y queda guardado.
+- **Repetir lo de ayer**: copia con un toque el desayuno, almuerzo, cena o snack del día anterior.
 - **Videos**: cada ejercicio abre la búsqueda de su técnica en YouTube (o un video elegido si se define `video` en la plantilla).
 - **Evolución**: gráficos de peso, cintura, calorías, proteína, entrenos por semana y sueño, con tabla equivalente.
 - Ingreso con correo, recuperar contraseña, web instalable (PWA), íconos y splash de la app móvil.

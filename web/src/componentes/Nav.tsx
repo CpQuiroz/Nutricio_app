@@ -2,9 +2,9 @@ import { Dumbbell, MessageCircle, Sun, Target, Utensils, type LucideIcon } from 
 
 export type Pestana = 'hoy' | 'objetivo' | 'entrenar' | 'comidas' | 'asistente';
 /** Subpantallas: no tienen pestaña propia; marcan la de su sección. */
-export type Ruta = Pestana | 'progreso' | 'plan' | 'cuenta' | 'privacidad' | 'cuestionario' | 'recetas' | 'programas' | 'consejos';
+export type Ruta = Pestana | 'progreso' | 'plan' | 'cuenta' | 'privacidad' | 'cuestionario' | 'recetas' | 'programas' | 'consejos' | 'mis-alimentos';
 
-export const PADRE: Record<Ruta, Pestana> = { hoy: 'hoy', objetivo: 'objetivo', entrenar: 'entrenar', comidas: 'comidas', asistente: 'asistente', progreso: 'objetivo', cuenta: 'objetivo', privacidad: 'objetivo', plan: 'comidas', cuestionario: 'objetivo', recetas: 'comidas', programas: 'entrenar', consejos: 'asistente' };
+export const PADRE: Record<Ruta, Pestana> = { hoy: 'hoy', objetivo: 'objetivo', entrenar: 'entrenar', comidas: 'comidas', asistente: 'asistente', progreso: 'objetivo', cuenta: 'objetivo', privacidad: 'objetivo', plan: 'comidas', cuestionario: 'objetivo', recetas: 'comidas', programas: 'entrenar', consejos: 'asistente', 'mis-alimentos': 'comidas' };
 
 export const RUTAS: { id: Pestana; nombre: string; icono: LucideIcon }[] = [
   { id: 'hoy', nombre: 'Hoy', icono: Sun },

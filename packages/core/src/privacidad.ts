@@ -28,6 +28,7 @@ export const POLITICA_PRIVACIDAD = {
       titulo: 'Dónde se guardan',
       parrafos: [
         'En Supabase (base de datos y archivos) y en Render (servidor del asistente). Cada fila de datos y cada foto está protegida para que solo tu cuenta pueda leerla. Las fotos se guardan en un espacio privado y se muestran con enlaces temporales.',
+        'Cuando buscas un producto envasado o escaneas un código de barras, nuestro servidor consulta la base pública Open Food Facts solo con el código o el texto que buscaste, sin tu nombre, correo ni otros datos tuyos. El escáner lee el código en tu teléfono y no guarda imágenes.',
       ],
     },
     {

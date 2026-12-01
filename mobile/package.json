@@ -17,6 +17,7 @@
     "@supabase/supabase-js": "^2.45.0",
     "base64-arraybuffer": "^1.0.2",
     "expo": "~57.0.19",
+    "expo-camera": "~57.0.6",
     "expo-font": "~57.0.4",
     "expo-image-picker": "~57.0.22",
     "expo-secure-store": "~57.0.4",

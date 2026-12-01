@@ -8,7 +8,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { generarPlanSemanal, hoyISO, inicioSemana, PREFERENCIAS_INICIALES, resumirSemana, type Perfil } from '@nutri/core';
-import { asistenteHttp, crearRepositorioSupabase } from '@nutri/datos';
+import { asistenteHttp, catalogoHttp, crearRepositorioSupabase } from '@nutri/datos';
 
 const env = (k: string) => {
   const v = process.env[k];
@@ -66,6 +66,16 @@ async function main() {
   await repo.guardarMedida(hoy, { cinturaCm: 85, caderaCm: null, pechoCm: null, brazoCm: 36, musloCm: null });
   ok('medidas', (await repo.listarMedidas()).some((m) => m.cinturaCm === 85));
 
+  const propio = await repo.guardarAlimentoPropio({ nombre: 'Leche Descremada', marca: 'Colun', codigo: '7802920106168', kcal: 34, proteinaG: 3.3, carbosG: 4.8, grasasG: 0.1, porcionNombre: '200ml', porcionG: 200 });
+  const propio2 = await repo.guardarAlimentoPropio({ nombre: 'Leche Descremada', marca: 'Colun', codigo: '7802920106168', kcal: 35, proteinaG: 3.3, carbosG: 4.8, grasasG: 0.1, porcionNombre: '200ml', porcionG: 200 });
+  ok('mis alimentos (uno por código de barras)', propio2.id === propio.id && (await repo.listarAlimentosPropios()).length === 1);
+  try {
+    await repo.guardarAlimentoPropio({ nombre: 'Imposible', marca: null, codigo: null, kcal: 100, proteinaG: 80, carbosG: 80, grasasG: 0, porcionNombre: null, porcionG: null });
+    ok('rechaza macros que suman más de 100 g', false);
+  } catch {
+    ok('rechaza macros que suman más de 100 g', true);
+  }
+
   const plan = generarPlanSemanal({ kcal: 2140, proteinaG: 156 });
   await repo.guardarPlan(inicioSemana(hoy), { plan, comprados: ['huevo'] });
   ok('plan de comidas', (await repo.obtenerPlan(inicioSemana(hoy)))?.comprados[0] === 'huevo');
@@ -85,6 +95,11 @@ async function main() {
   ok('asistente en Render con JWT de Supabase', respuesta.length > 20, respuesta.slice(0, 70) + '…');
   const riesgo = await asistenteHttp(env('API_URL'), token).preguntar({ texto: 'tengo dolor en el pecho', resumen, historial: [] });
   ok('asistente deriva salud a un profesional', /médico|profesional/.test(riesgo));
+  const catalogo = catalogoHttp(env('API_URL'), token);
+  const leche = await catalogo.porCodigo('7802920106168');
+  ok('código de barras vía API (Open Food Facts)', !!leche && leche.kcal > 0, leche ? `${leche.nombre} · ${leche.kcal} kcal/100 g` : 'sin resultado');
+  const busqueda = await catalogo.buscar('leche descremada');
+  ok('búsqueda de productos vía API', busqueda.length > 0, `${busqueda.length} productos`);
   const sinToken = await fetch(`${env('API_URL')}/asistente/mensaje`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
   ok('API rechaza sin sesión', sinToken.status === 401);
 

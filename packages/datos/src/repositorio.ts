@@ -1,4 +1,4 @@
-import type { Agua, CampoMedida, Comida, Medida, Mensaje, NuevaComida, Perfil, PlanSemanal, Preferencias, Recuperacion, RegistroPeso, Sesion } from '@nutri/core';
+import type { AlimentoPropio, NuevoAlimentoPropio, Agua, CampoMedida, Comida, Medida, Mensaje, NuevaComida, Perfil, PlanSemanal, Preferencias, Recuperacion, RegistroPeso, Sesion } from '@nutri/core';
 
 export interface FotoProgreso {
   id: string;
@@ -54,6 +54,12 @@ export interface Repositorio {
   agregarMensaje(m: Omit<Mensaje, 'id' | 'creadoEn'>): Promise<Mensaje>;
 
   listarAgua(desde: string, hasta: string): Promise<Agua[]>;
+
+  /** "Mis alimentos": propios o escaneados (valores por 100 g). */
+  listarAlimentosPropios(): Promise<AlimentoPropio[]>;
+  /** Inserta, o reemplaza el de igual código de barras. */
+  guardarAlimentoPropio(a: NuevoAlimentoPropio): Promise<AlimentoPropio>;
+  borrarAlimentoPropio(id: string): Promise<void>;
 
   listarMedidas(): Promise<Medida[]>;
   /** Una medición por día: reemplaza la de `fecha` si existe. */

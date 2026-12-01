@@ -1,3 +1,4 @@
+import type { ClienteCatalogo } from './catalogo';
 import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ClienteAsistente } from './asistente';
 import { mensajeDeError, type Repositorio } from './repositorio';
@@ -10,6 +11,8 @@ export interface ContextoApp {
   /** Fecha de hoy (YYYY-MM-DD). Se inyecta para poder fijarla en tests. */
   hoy: string;
   modo: 'demo' | 'nube';
+  /** Productos envasados por código de barras o búsqueda (vía la API). Sin API: null. */
+  catalogo?: ClienteCatalogo | null;
 }
 
 const Ctx = createContext<ContextoApp | null>(null);

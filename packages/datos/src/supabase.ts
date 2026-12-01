@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Comida, EstadoSesion, Medida, Momento, Perfil, PlanSemanal, Preferencias, Recuperacion, RegistroPeso, SemanaBool, Sesion } from '@nutri/core';
+import type { AlimentoPropio, Comida, EstadoSesion, Medida, Momento, Perfil, PlanSemanal, Preferencias, Recuperacion, RegistroPeso, SemanaBool, Sesion } from '@nutri/core';
 import { ErrorDatos, nuevoId, type Repositorio } from './repositorio';
 
 const BUCKET = 'fotos-progreso';
@@ -29,6 +29,13 @@ function aPeso(f: Fila): RegistroPeso {
 }
 function aMedida(f: Fila): Medida {
   return { id: String(f.id), fecha: String(f.fecha), cinturaCm: numONull(f.cintura_cm), caderaCm: numONull(f.cadera_cm), pechoCm: numONull(f.pecho_cm), brazoCm: numONull(f.brazo_cm), musloCm: numONull(f.muslo_cm) };
+}
+function aAlimento(f: Fila): AlimentoPropio {
+  return {
+    id: String(f.id), nombre: String(f.nombre), marca: (f.marca as string | null) ?? null, codigo: (f.codigo as string | null) ?? null,
+    kcal: num(f.kcal), proteinaG: num(f.proteina_g), carbosG: num(f.carbos_g), grasasG: num(f.grasas_g),
+    porcionNombre: (f.porcion_nombre as string | null) ?? null, porcionG: numONull(f.porcion_g),
+  };
 }
 function aRecuperacion(f: Fila): Recuperacion {
   return { fecha: String(f.fecha), suenoH: numONull(f.sueno_h), pasos: numONull(f.pasos), energia: numONull(f.energia) };
@@ -157,6 +164,25 @@ export function crearRepositorioSupabase(sb: SupabaseClient): Repositorio {
     async listarAgua(desde, hasta) {
       const r = check(await sb.from('agua').select('*').gte('fecha', desde).lte('fecha', hasta), 'cargar el agua') as Fila[];
       return r.map((f) => ({ fecha: String(f.fecha), vasos: num(f.vasos) }));
+    },
+
+    async listarAlimentosPropios() {
+      const r = check(await sb.from('alimentos_propios').select('*').order('nombre').limit(500), 'cargar tus alimentos') as Fila[];
+      return r.map(aAlimento);
+    },
+    async guardarAlimentoPropio(a) {
+      const fila = {
+        user_id: await uid(), nombre: a.nombre, marca: a.marca, codigo: a.codigo, kcal: a.kcal, proteina_g: a.proteinaG,
+        carbos_g: a.carbosG, grasas_g: a.grasasG, porcion_nombre: a.porcionNombre, porcion_g: a.porcionG,
+      };
+      if (a.codigo) {
+        const previo = check(await sb.from('alimentos_propios').select('id').eq('codigo', a.codigo).maybeSingle(), 'guardar el alimento') as Fila | null;
+        if (previo) return aAlimento(check(await sb.from('alimentos_propios').update(fila).eq('id', String(previo.id)).select().single(), 'guardar el alimento') as Fila);
+      }
+      return aAlimento(check(await sb.from('alimentos_propios').insert(fila).select().single(), 'guardar el alimento') as Fila);
+    },
+    async borrarAlimentoPropio(id) {
+      check(await sb.from('alimentos_propios').delete().eq('id', id), 'borrar el alimento');
     },
 
     async listarMedidas() {

@@ -81,7 +81,7 @@ describe('Calculadora de calorías', () => {
     const repo = montar('comidas');
     await userEvent.click(await screen.findByRole('button', { name: 'Agregar a Cena' }));
     await userEvent.click(screen.getByRole('button', { name: 'Calcular calorías de un alimento' }));
-    await userEvent.type(screen.getByLabelText('Buscar alimento'), 'arroz blanco');
+    await userEvent.type(screen.getByLabelText('Buscar alimento o producto'), 'arroz blanco');
     await userEvent.click(screen.getByRole('button', { name: /Arroz blanco cocido/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Gramos' }));
     const cant = screen.getByLabelText('Cantidad');
