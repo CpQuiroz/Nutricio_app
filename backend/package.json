@@ -12,17 +12,17 @@
     "humo": "tsx scripts/prueba-humo.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
+    "@anthropic-ai/sdk": "^1.22.0",
     "@nutri/core": "0.1.0",
-    "@supabase/supabase-js": "^2.45.0",
+    "@supabase/supabase-js": "^2.120.1",
     "express": "^4.21.2",
-    "tsx": "^4.20.0",
+    "tsx": "^4.23.16",
     "zod": "^4.6.7",
     "@nutri/datos": "0.1.0"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
-    "@types/node": "^22.10.0",
+    "@types/node": "^22.20.8",
     "@types/supertest": "^6.0.2",
     "supertest": "^7.1.0",
     "typescript": "~5.9.3",
